@@ -20,6 +20,7 @@ import galleryApi from "@/api/galleryApi";
 import type { GalleryTheme } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import PageTitle from "@/components/shared/PageTitle";
+import { isAxiosError } from "axios";
 
 export default function GalleryPage() {
   const queryClient = useQueryClient();
@@ -29,9 +30,8 @@ export default function GalleryPage() {
 
   const [confirmDeleteTheme, setConfirmDeleteTheme] =
     useState<GalleryTheme | null>(null);
-  const [confirmDeleteImage, setConfirmDeleteImage] = useState<number | null>(
-    null,
-  );
+  const [confirmDelete, setConfirmDelete] = useState<number[] | null>(null);
+  const [selected, setSelected] = useState<number[]>([]);
   const [confirmEditTheme, setConfirmEditTheme] = useState<{
     open: boolean;
     values: ThemeFormValues | null;
@@ -44,6 +44,9 @@ export default function GalleryPage() {
 
   const displayedThemeId = activeThemeId ?? themes[0]?.id ?? null;
   const activeTheme = themes.find((t) => t.id === displayedThemeId);
+  const picked = selected.filter((id) =>
+    activeTheme?.images.some((i) => i.id === id),
+  );
 
   const {
     mutate: createTheme,
@@ -78,6 +81,10 @@ export default function GalleryPage() {
       toast.error(msg);
     },
   });
+  const showError = (e: unknown) =>
+    toast.error(
+      (isAxiosError(e) && e.response?.data?.message) || "Thao tác thất bại",
+    );
 
   const { mutate: deleteTheme } = useMutation({
     mutationFn: (id: number) => galleryApi.deleteTheme(id),
@@ -85,20 +92,25 @@ export default function GalleryPage() {
       queryClient.invalidateQueries({ queryKey: ["gallery-themes"] });
       toast.success("Đã xoá tag.");
     },
-    onError: () => {
-      toast.error("Không thể xoá tag. Vui lòng thử lại.");
-    },
+    onError: showError,
   });
 
-  const { mutate: deleteImage } = useMutation({
-    mutationFn: (id: number) => galleryApi.deleteImage(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["gallery-themes"] });
-      toast.success("Đã xoá ảnh.");
-    },
-    onError: () => {
-      toast.error("Không thể xoá ảnh. Vui lòng thử lại.");
-    },
+  const afterBulk = (msg: string) => {
+    queryClient.invalidateQueries({ queryKey: ["gallery-themes"] });
+    setSelected([]);
+    toast.success(msg);
+  };
+
+  const { mutate: deleteImages } = useMutation({
+    mutationFn: (ids: number[]) => galleryApi.deleteImages(ids),
+    onSuccess: () => afterBulk("Đã xoá ảnh."),
+    onError: showError,
+  });
+
+  const { mutate: moveImages } = useMutation({
+    mutationFn: (themeId: number) => galleryApi.moveImages(picked, themeId),
+    onSuccess: () => afterBulk("Đã chuyển tag."),
+    onError: showError,
   });
 
   const handleEditSubmit = (values: ThemeFormValues) => {
@@ -113,13 +125,13 @@ export default function GalleryPage() {
   };
 
   return (
-    <div className='flex flex-col gap-6'>
+    <div className="flex flex-col gap-6">
       {/* Header */}
-      <div className='flex items-center justify-between'>
-        <PageTitle text='Gallery' />
-        <div className='flex gap-2'>
-          <Button variant='outline' onClick={createThemeDrawer.onOpen}>
-            <Plus className='w-4 h-4 mr-1' />
+      <div className="flex items-center justify-between">
+        <PageTitle text="Gallery" />
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={createThemeDrawer.onOpen}>
+            <Plus className="w-4 h-4 mr-1" />
             Thêm tag
           </Button>
           <AddImagesDrawer />
@@ -129,16 +141,16 @@ export default function GalleryPage() {
       {isLoading ? (
         <LoadingSpinner />
       ) : themes.length === 0 ? (
-        <div className='flex flex-col items-center justify-center gap-3 py-20 text-neutral-400 dark:text-white/30'>
-          <p className='text-sm'>Chưa có tag nào</p>
-          <Button variant='outline' onClick={createThemeDrawer.onOpen}>
+        <div className="flex flex-col items-center justify-center gap-3 py-20 text-neutral-400 dark:text-white/30">
+          <p className="text-sm">Chưa có tag nào</p>
+          <Button variant="outline" onClick={createThemeDrawer.onOpen}>
             Tạo tag đầu tiên
           </Button>
         </div>
       ) : (
-        <div className='flex flex-col gap-6'>
+        <div className="flex flex-col gap-6">
           {/* Theme tabs */}
-          <div className='flex items-center gap-2 flex-wrap'>
+          <div className="flex items-center gap-2 flex-wrap">
             {themes.map((theme) => (
               <button
                 key={theme.id}
@@ -151,7 +163,7 @@ export default function GalleryPage() {
                 )}
               >
                 {theme.name}
-                <span className='ml-1.5 text-xs opacity-60'>
+                <span className="ml-1.5 text-xs opacity-60">
                   ({theme.images.length})
                 </span>
               </button>
@@ -160,58 +172,113 @@ export default function GalleryPage() {
 
           {/* Active theme header */}
           {activeTheme && (
-            <div className='flex items-center justify-between'>
+            <div className="flex items-center justify-between">
               <div>
-                <h2 className='font-semibold text-neutral-900 dark:text-white'>
+                <h2 className="font-semibold text-neutral-900 dark:text-white">
                   {activeTheme.name}
                 </h2>
-                <p className='text-xs text-neutral-400 dark:text-white/30'>
+                <p className="text-xs text-neutral-400 dark:text-white/30">
                   /{activeTheme.slug} · {activeTheme.images.length} ảnh
                 </p>
               </div>
-              <div className='flex gap-2'>
+              <div className="flex gap-2">
                 <button
                   onClick={() => setEditingTheme(activeTheme)}
-                  className='p-1.5 rounded-lg text-neutral-400 dark:text-white/30 hover:bg-neutral-100 dark:hover:bg-white/[0.06] hover:text-neutral-700 dark:hover:text-white transition-colors'
+                  className="p-1.5 rounded-lg text-neutral-400 dark:text-white/30 hover:bg-neutral-100 dark:hover:bg-white/[0.06] hover:text-neutral-700 dark:hover:text-white transition-colors"
                 >
-                  <Pencil className='w-4 h-4' />
+                  <Pencil className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setConfirmDeleteTheme(activeTheme)}
-                  className='p-1.5 rounded-lg text-neutral-400 dark:text-white/30 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-500 transition-colors'
+                  className="p-1.5 rounded-lg text-neutral-400 dark:text-white/30 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-500 transition-colors"
                 >
-                  <Trash2 className='w-4 h-4' />
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
+            </div>
+          )}
+          {activeTheme && activeTheme.images.length > 0 && (
+            <div className="flex items-center gap-2 flex-wrap text-sm">
+              <Button
+                variant="outline"
+                onClick={() => setSelected(activeTheme.images.map((i) => i.id))}
+              >
+                Chọn tất cả
+              </Button>
+              {picked.length > 0 && (
+                <>
+                  <span>Đã chọn {picked.length}</span>
+                  <select
+                    value=""
+                    onChange={(e) => moveImages(Number(e.target.value))}
+                    className="h-9 rounded-md border bg-background px-2"
+                  >
+                    <option value="" disabled>
+                      Chuyển sang tag…
+                    </option>
+                    {themes
+                      .filter((t) => t.id !== activeTheme.id)
+                      .map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                  </select>
+                  <Button
+                    variant="outline"
+                    onClick={() => setConfirmDelete(picked)}
+                  >
+                    Xoá
+                  </Button>
+                  <Button variant="outline" onClick={() => setSelected([])}>
+                    Bỏ chọn
+                  </Button>
+                </>
+              )}
             </div>
           )}
 
           {/* Images grid */}
           {activeTheme &&
             (activeTheme.images.length === 0 ? (
-              <div className='flex items-center justify-center py-20 text-neutral-400 dark:text-white/30 text-sm border-2 border-dashed border-neutral-200 dark:border-white/[0.08] rounded-2xl'>
+              <div className="flex items-center justify-center py-20 text-neutral-400 dark:text-white/30 text-sm border-2 border-dashed border-neutral-200 dark:border-white/[0.08] rounded-2xl">
                 Tag này chưa có ảnh nào
               </div>
             ) : (
-              <div className='grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3'>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                 {activeTheme.images.map((image) => (
                   <div
                     key={image.id}
-                    className='group relative aspect-square rounded-xl overflow-hidden bg-neutral-200 dark:bg-white/[0.06]'
+                    onClick={() =>
+                      setSelected((s) =>
+                        s.includes(image.id)
+                          ? s.filter((x) => x !== image.id)
+                          : [...s, image.id],
+                      )
+                    }
+                    style={{
+                      outline: picked.includes(image.id)
+                        ? "3px solid #3b82f6"
+                        : undefined,
+                    }}
+                    className="group relative aspect-square rounded-xl overflow-hidden bg-neutral-200 dark:bg-white/[0.06]"
                   >
                     <Image
                       src={image.thumbnailUrl}
-                      alt=''
+                      alt=""
                       fill
-                      className='object-cover'
-                      sizes='(max-width:640px) 50vw, (max-width:1024px) 33vw, 20vw'
+                      className="object-cover"
+                      sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 20vw"
                     />
-                    <div className='absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center'>
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
                       <button
-                        onClick={() => setConfirmDeleteImage(image.id)}
-                        className='opacity-0 group-hover:opacity-100 p-2 rounded-full bg-red-500 text-white transition-opacity'
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirmDelete([image.id]);
+                        }}
+                        className="opacity-0 group-hover:opacity-100 p-2 rounded-full bg-red-500 text-white transition-opacity"
                       >
-                        <Trash2 className='w-4 h-4' />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
@@ -225,7 +292,7 @@ export default function GalleryPage() {
       <AppDrawer
         open={createThemeDrawer.open}
         onClose={createThemeDrawer.onClose}
-        title='Thêm tag'
+        title="Thêm tag"
         isLoading={isCreating}
       >
         <GalleryThemeForm
@@ -240,7 +307,7 @@ export default function GalleryPage() {
       <AppDrawer
         open={!!editingTheme}
         onClose={() => setEditingTheme(null)}
-        title='Chỉnh sửa tag'
+        title="Chỉnh sửa tag"
         isLoading={isUpdating}
       >
         {editingTheme && (
@@ -258,9 +325,9 @@ export default function GalleryPage() {
       <ConfirmDialog
         open={!!confirmDeleteTheme}
         onOpenChange={(o) => !o && setConfirmDeleteTheme(null)}
-        title='Xoá tag?'
+        title="Xoá tag?"
         description={`Tag "${confirmDeleteTheme?.name}" và toàn bộ ảnh trong tag sẽ bị xoá. Hành động này không thể hoàn tác.`}
-        confirmLabel='Xoá tag'
+        confirmLabel="Xoá tag"
         onConfirm={() => {
           if (confirmDeleteTheme) deleteTheme(confirmDeleteTheme.id);
           setConfirmDeleteTheme(null);
@@ -269,14 +336,14 @@ export default function GalleryPage() {
 
       {/* Confirm: delete image */}
       <ConfirmDialog
-        open={confirmDeleteImage !== null}
-        onOpenChange={(o) => !o && setConfirmDeleteImage(null)}
-        title='Xoá ảnh?'
-        description='Ảnh này sẽ bị xoá khỏi gallery. Hành động này không thể hoàn tác.'
-        confirmLabel='Xoá ảnh'
+        open={confirmDelete !== null}
+        onOpenChange={(o) => !o && setConfirmDelete(null)}
+        title="Xoá ảnh?"
+        description={`${confirmDelete?.length ?? 0} ảnh sẽ bị xoá. Không thể hoàn tác.`}
+        confirmLabel="Xoá ảnh"
         onConfirm={() => {
-          if (confirmDeleteImage !== null) deleteImage(confirmDeleteImage);
-          setConfirmDeleteImage(null);
+          if (confirmDelete) deleteImages(confirmDelete);
+          setConfirmDelete(null);
         }}
       />
 
@@ -284,9 +351,9 @@ export default function GalleryPage() {
       <ConfirmDialog
         open={confirmEditTheme.open}
         onOpenChange={(o) => setConfirmEditTheme((s) => ({ ...s, open: o }))}
-        title='Xác nhận chỉnh sửa?'
-        description='Bạn có chắc muốn lưu thay đổi cho tag này không?'
-        confirmLabel='Lưu thay đổi'
+        title="Xác nhận chỉnh sửa?"
+        description="Bạn có chắc muốn lưu thay đổi cho tag này không?"
+        confirmLabel="Lưu thay đổi"
         onConfirm={handleConfirmEditTheme}
       />
     </div>

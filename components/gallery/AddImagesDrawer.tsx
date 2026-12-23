@@ -30,6 +30,7 @@ export default function AddImagesDrawer() {
     enabled: drawer.open,
   });
 
+  const total = themes.reduce((n, t) => n + t.images.length, 0);
   const { mutate, isPending } = useFormMutation({
     mutationFn: async () => {
       if (!selectedThemeId) throw new Error("Chưa chọn tag");
@@ -38,7 +39,7 @@ export default function AddImagesDrawer() {
       const sigRes = await galleryApi.getUploadSignature("gallery");
       const sig = sigRes.data;
 
-      const publicIds = await galleryApi.uploadManyToCloudinary(imageFiles, {
+      const images = await galleryApi.uploadManyToCloudinary(imageFiles, {
         signature: sig.signature,
         timestamp: sig.timestamp,
         apiKey: sig.apiKey,
@@ -46,7 +47,7 @@ export default function AddImagesDrawer() {
         folder: sig.folder,
       });
 
-      return galleryApi.addImages({ themeId: selectedThemeId, publicIds });
+      return galleryApi.addImages({ themeId: selectedThemeId, images });
     },
     invalidateKeys: [["gallery-themes"]],
     onSuccess: () => {
@@ -76,6 +77,11 @@ export default function AddImagesDrawer() {
       setValidationError("Vui lòng chọn ít nhất 1 ảnh");
       return;
     }
+    const next = total + imageFiles.length;
+    if (next < 20 || next > 200) {
+      setValidationError(`Tổng số ảnh phải từ 20 đến 200 (hiện tại ${total})`);
+      return;
+    }
     setValidationError(null);
     mutate(undefined as never);
   }
@@ -83,34 +89,34 @@ export default function AddImagesDrawer() {
   return (
     <>
       <Button onClick={drawer.onOpen}>
-        <Upload className='w-4 h-4 mr-2' />
+        <Upload className="w-4 h-4 mr-2" />
         Thêm ảnh
       </Button>
 
       <AppDrawer
         open={drawer.open}
         onClose={handleClose}
-        title='Thêm ảnh'
+        title="Thêm ảnh"
         isLoading={isPending}
       >
-        <form onSubmit={handleSubmit} className='flex flex-col gap-5'>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           {/* Tag selection */}
-          <div className='flex flex-col gap-2'>
-            <p className='text-sm font-medium text-neutral-700 dark:text-white/70'>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium text-neutral-700 dark:text-white/70">
               Chọn tag
             </p>
             {loadingThemes ? (
-              <div className='w-5 h-5 rounded-full border-2 border-neutral-300 border-t-neutral-800 animate-spin' />
+              <div className="w-5 h-5 rounded-full border-2 border-neutral-300 border-t-neutral-800 animate-spin" />
             ) : themes.length === 0 ? (
-              <p className='text-sm text-neutral-400 dark:text-white/30'>
+              <p className="text-sm text-neutral-400 dark:text-white/30">
                 Chưa có tag nào. Hãy tạo tag trước.
               </p>
             ) : (
-              <div className='flex flex-wrap gap-2'>
+              <div className="flex flex-wrap gap-2">
                 {themes.map((theme) => (
                   <button
                     key={theme.id}
-                    type='button'
+                    type="button"
                     onClick={() => setSelectedThemeId(theme.id)}
                     className={cn(
                       "px-3 py-1.5 rounded-full text-sm border transition-colors",
@@ -127,15 +133,15 @@ export default function AddImagesDrawer() {
           </div>
 
           {/* Image upload */}
-          <div className='flex flex-col gap-2'>
-            <p className='text-sm font-medium text-neutral-700 dark:text-white/70'>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium text-neutral-700 dark:text-white/70">
               Chọn ảnh ({imageFiles.length} ảnh)
             </p>
             <ImageUploader
               key={uploaderKey}
               multiple
               maxSizeMB={10}
-              maxFiles={20}
+              maxFiles={200 - total}
               onChange={setImageFiles}
             />
           </div>
@@ -145,8 +151,8 @@ export default function AddImagesDrawer() {
           <FormActions
             isPending={isPending}
             onCancel={handleClose}
-            submitLabel='Tải lên'
-            pendingLabel='Đang tải lên...'
+            submitLabel="Tải lên"
+            pendingLabel="Đang tải lên..."
           />
         </form>
       </AppDrawer>

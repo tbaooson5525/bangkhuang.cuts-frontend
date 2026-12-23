@@ -70,6 +70,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
+        petale: ["var(--font-petale)", "Inter", "system-ui", "sans-serif"],
       },
       width: {
         sidebar: "var(--sidebar-width)",

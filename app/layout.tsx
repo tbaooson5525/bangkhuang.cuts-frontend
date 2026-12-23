@@ -5,6 +5,7 @@ import { Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import Providers from "@/components/shared/Provider";
 import { Toaster } from "@/components/ui/sonner";
+import localFont from "next/font/local";
 
 export const metadata: Metadata = {
   title: "bangkhuang.cuts",
@@ -17,6 +18,14 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+const petale = localFont({
+  src: "../assets/fonts/petale-semibold.otf",
+  weight: "600",
+  style: "normal",
+  variable: "--font-petale",
+  display: "swap",
+});
+
 export const viewport: Viewport = {
   themeColor: "#EEEBDD",
 };
@@ -27,15 +36,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang='en' suppressHydrationWarning>
-      <body className={`${inter.className} min-h-screen w-screen`}>
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${inter.className} ${petale.variable} min-h-screen w-screen overflow-hidden`}
+      >
         <ThemeProvider
-          attribute='class'
-          defaultTheme='light'
-          storageKey='darkMode'
+          attribute="class"
+          defaultTheme="light"
+          storageKey="darkMode"
         >
           <Providers>{children}</Providers>
-          <Toaster position='top-right' richColors />
+          <Toaster position="top-right" richColors />
         </ThemeProvider>
       </body>
     </html>

@@ -1,6 +1,8 @@
 export type GalleryImage = {
   id: number;
   themeId: number;
+  width: number;
+  height: number;
   publicId: string;
   order: number;
   isActive: boolean;

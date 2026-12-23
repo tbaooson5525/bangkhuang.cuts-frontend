@@ -90,9 +90,10 @@ export default function SideBar({ collapsed }: SidebarProps) {
     >
       <div
         className={cn(
-          "flex items-center shrink-0 h-[68px] border-b border-black/[0.06] dark:border-white/[0.06]",
+          "flex items-center shrink-0 h-[68px] border-b border-black/[0.06] dark:border-white/[0.06] cursor-pointer hover:bg-black/[0.04] dark:hover:bg-white/[0.04]",
           collapsed ? "justify-center px-0" : "px-5",
         )}
+        onClick={() => router.push("/")}
       >
         <Image
           src={collapsed ? "/images/logo.png" : "/images/sidebar_logo.png"}

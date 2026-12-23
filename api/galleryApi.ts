@@ -33,27 +33,32 @@ class GalleryApi {
       `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`,
       form,
     );
-    return res.data.public_id as string;
+    const { public_id, width, height } = res.data;
+    return {
+      publicId: public_id as string,
+      width: width as number,
+      height: height as number,
+    };
   };
 
   // Upload nhiều ảnh song song — dùng chung 1 signature
   uploadManyToCloudinary = async (
     files: File[],
-    signature: {
-      signature: string;
-      timestamp: number;
-      apiKey: string;
-      cloudName: string;
-      folder: string;
-    },
-  ): Promise<string[]> => {
-    return Promise.all(
-      files.map((file) => this.uploadToCloudinary(file, signature)),
-    );
+    signature: Parameters<GalleryApi["uploadToCloudinary"]>[1],
+  ) => {
+    const out: { publicId: string; width: number; height: number }[] = [];
+    for (let i = 0; i < files.length; i += 5)
+      out.push(
+        ...(await Promise.all(
+          files
+            .slice(i, i + 5)
+            .map((f) => this.uploadToCloudinary(f, signature)),
+        )),
+      );
+    return out;
   };
 
   // ── Admin — Themes ────────────────────────────────────────────
-
   getThemes = () => adminClient.get(`/admin/gallery/themes`);
 
   createTheme = (data: { name: string; slug: string; order?: number }) =>
@@ -69,14 +74,14 @@ class GalleryApi {
 
   // ── Admin — Images ────────────────────────────────────────────
 
-  addImages = (data: { themeId: number; publicIds: string[] }) =>
-    adminClient.post(`/admin/gallery/images`, data);
-
-  deleteImage = (id: number) =>
-    adminClient.delete(`/admin/gallery/images/${id}`);
-
-  reorderImages = (data: { images: { id: number; order: number }[] }) =>
-    adminClient.patch(`/admin/gallery/images/reorder`, data);
+  addImages = (data: {
+    themeId: number;
+    images: { publicId: string; width: number; height: number }[];
+  }) => adminClient.post(`/admin/gallery/images`, data);
+  deleteImages = (ids: number[]) =>
+    adminClient.post(`/admin/gallery/images/bulk-delete`, { ids });
+  moveImages = (ids: number[], themeId: number) =>
+    adminClient.patch(`/admin/gallery/images/move`, { ids, themeId });
 }
 
 const galleryApi = new GalleryApi();

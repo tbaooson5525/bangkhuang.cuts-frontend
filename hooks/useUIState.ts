@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 
 function readStorage(key: string): boolean {
   if (typeof window === "undefined") return false;
@@ -8,12 +8,14 @@ function readStorage(key: string): boolean {
 }
 
 export function useUIState() {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() =>
-    readStorage("sidebarCollapsed"),
-  );
-  const [rightBarCollapsed, setRightBarCollapsed] = useState(() =>
-    readStorage("rightBarCollapsed"),
-  );
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [rightBarCollapsed, setRightBarCollapsed] = useState(false);
+
+  // Đọc localStorage sau khi hydrate để lần render đầu khớp với server
+  useEffect(() => {
+    setSidebarCollapsed(readStorage("sidebarCollapsed"));
+    setRightBarCollapsed(readStorage("rightBarCollapsed"));
+  }, []);
 
   const toggleSidebar = useCallback(() => {
     setSidebarCollapsed((prev) => {

@@ -57,7 +57,7 @@ export function Header({
   onRightBarToggle,
 }: HeaderProps) {
   const breadcrumbs = useBreadcrumbs();
-  const { isDark, toggle: toggleDark } = useDarkMode();
+  const { toggle: toggleDark } = useDarkMode();
 
   return (
     <header
@@ -69,45 +69,47 @@ export function Header({
       )}
     >
       {/* ── Left ── */}
-      <div className='flex items-center gap-2'>
+      <div className="flex items-center gap-2">
         <button
           onClick={onMobileMenuToggle}
-          className='md:hidden flex items-center justify-center w-8 h-8 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors'
+          className="md:hidden flex items-center justify-center w-8 h-8 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
         >
-          <Menu size={16} className='text-black/50 dark:text-white/50' />
+          <Menu size={16} className="text-black/50 dark:text-white/50" />
         </button>
 
         <IconBtn
           onClick={onSidebarToggle}
-          label='Toggle sidebar'
-          className='hidden md:flex'
+          label="Toggle sidebar"
+          className="hidden md:flex"
         >
           <PanelLeft size={16} />
         </IconBtn>
 
-        <IconBtn label='Favourite' className='hidden md:flex'>
+        <IconBtn label="Favourite" className="hidden md:flex">
           <Star size={16} />
         </IconBtn>
 
-        <Breadcrumb className='ml-1 hidden md:flex'>
-          <BreadcrumbList className='text-[13px] gap-1 sm:gap-1.5'>
+        <Breadcrumb className="ml-1 hidden md:flex">
+          <BreadcrumbList className="text-[13px] gap-1 sm:gap-1.5">
             {breadcrumbs.map(({ label, href, isLast }) =>
               isLast ? (
                 <BreadcrumbItem key={href}>
-                  <BreadcrumbPage className='font-medium text-black dark:text-white text-[13px]'>
+                  <BreadcrumbPage className="font-medium text-black dark:text-white text-[13px]">
                     {label}
                   </BreadcrumbPage>
                 </BreadcrumbItem>
               ) : (
-                <BreadcrumbItem key={href}>
-                  <BreadcrumbLink
-                    asChild
-                    className='text-black/40 dark:text-white/40 hover:text-black dark:hover:text-white text-[13px] transition-colors'
-                  >
-                    <Link href={href}>{label}</Link>
-                  </BreadcrumbLink>
-                  <BreadcrumbSeparator className='text-black/20 dark:text-white/20' />
-                </BreadcrumbItem>
+                <div key={href}>
+                  <BreadcrumbItem>
+                    <BreadcrumbLink
+                      asChild
+                      className="text-black/40 dark:text-white/40 hover:text-black dark:hover:text-white text-[13px] transition-colors"
+                    >
+                      <Link href={href}>{label}</Link>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator className="text-black/20 dark:text-white/20" />
+                </div>
               ),
             )}
           </BreadcrumbList>
@@ -115,34 +117,35 @@ export function Header({
       </div>
 
       {/* ── Right ── */}
-      <div className='flex items-center gap-1'>
-        <div className='hidden sm:flex items-center gap-2 h-8 px-3 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] text-[13px] text-black/35 dark:text-white/35 cursor-pointer hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors mr-1'>
+      <div className="flex items-center gap-1">
+        <div className="hidden sm:flex items-center gap-2 h-8 px-3 rounded-lg bg-black/[0.04] dark:bg-white/[0.06] text-[13px] text-black/35 dark:text-white/35 cursor-pointer hover:bg-black/[0.06] dark:hover:bg-white/[0.08] transition-colors mr-1">
           <Search size={13} />
           <span>Search</span>
-          <kbd className='ml-1 text-[10px] bg-black/[0.06] dark:bg-white/[0.08] px-1.5 py-0.5 rounded font-mono leading-none'>
+          <kbd className="ml-1 text-[10px] bg-black/[0.06] dark:bg-white/[0.08] px-1.5 py-0.5 rounded font-mono leading-none">
             /
           </kbd>
         </div>
 
-        <IconBtn onClick={toggleDark} label='Toggle dark mode'>
-          {isDark ? <Sun size={16} /> : <Moon size={16} />}
+        <IconBtn onClick={toggleDark} label="Toggle dark mode">
+          <Sun size={16} className="hidden dark:block" />
+          <Moon size={16} className="block dark:hidden" />
         </IconBtn>
 
-        <IconBtn label='History'>
+        <IconBtn label="History">
           <RotateCcw size={16} />
         </IconBtn>
 
-        <IconBtn label='Notifications'>
-          <div className='relative'>
+        <IconBtn label="Notifications">
+          <div className="relative">
             <Bell size={16} />
-            <span className='absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[#ff4747]' />
+            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[#ff4747]" />
           </div>
         </IconBtn>
 
         <IconBtn
           onClick={onRightBarToggle}
-          label='Toggle right panel'
-          className='hidden lg:flex'
+          label="Toggle right panel"
+          className="hidden lg:flex"
         >
           <PanelRight size={16} />
         </IconBtn>
