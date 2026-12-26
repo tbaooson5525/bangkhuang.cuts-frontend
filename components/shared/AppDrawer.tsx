@@ -1,6 +1,11 @@
 "use client";
 
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import LoadingSpinner from "./LoadingSpinner";
 
 type Props = {
@@ -11,7 +16,13 @@ type Props = {
   isLoading?: boolean;
 };
 
-export default function AppDrawer({ open, onClose, title, children, isLoading }: Props) {
+export default function AppDrawer({
+  open,
+  onClose,
+  title,
+  children,
+  isLoading,
+}: Props) {
   return (
     <Drawer
       open={open}
@@ -20,9 +31,14 @@ export default function AppDrawer({ open, onClose, title, children, isLoading }:
       }}
       direction="right"
     >
-      <DrawerContent aria-describedby={undefined} className="inset-y-0 right-0 w-full sm:w-[440px]">
+      <DrawerContent
+        aria-describedby={undefined}
+        className="inset-y-0 right-0 w-full sm:w-[440px]"
+      >
         <DrawerHeader className="shrink-0 border-b border-line px-6 py-5 text-left">
-          <DrawerTitle className="text-xl font-bold tracking-tight">{title}</DrawerTitle>
+          <DrawerTitle className="text-xl font-bold tracking-tight">
+            {title}
+          </DrawerTitle>
         </DrawerHeader>
         <div className="scroll-quiet relative flex-1 overflow-y-auto p-6">
           {children}

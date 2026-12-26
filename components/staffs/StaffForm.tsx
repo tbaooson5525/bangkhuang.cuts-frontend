@@ -18,6 +18,8 @@ import { Switch } from "@/components/ui/switch";
 import ImageUploader from "@/components/shared/ImageUploader";
 import FormActions from "@/components/shared/FormActions";
 import ServerError from "@/components/shared/ServerError";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
 
 const staffSchema = z.object({
   name: z.string().min(1, "Tên nhân viên không được để trống"),
@@ -28,6 +30,7 @@ const staffSchema = z.object({
 export type StaffFormValues = z.infer<typeof staffSchema>;
 
 type Props = {
+  currentAvatarUrl?: string;
   defaultValues?: Partial<StaffFormValues>;
   showIsActive?: boolean;
   isPending: boolean;
@@ -45,8 +48,11 @@ export default function StaffForm({
   onSubmit,
   onCancel,
   uploaderKey = 0,
+  currentAvatarUrl,
 }: Props) {
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [changingAvatar, setChangingAvatar] = useState(false);
+  const showUploader = !currentAvatarUrl || changingAvatar;
 
   const form = useForm<StaffFormValues>({
     resolver: zodResolver(staffSchema),
@@ -61,30 +67,59 @@ export default function StaffForm({
   return (
     <form
       onSubmit={form.handleSubmit((values) => onSubmit(values, avatarFile))}
-      className='flex flex-col gap-4'
+      className="flex flex-col gap-4"
     >
       <FieldGroup>
         <FieldSet>
           <Field>
             <FieldLabel>Ảnh đại diện</FieldLabel>
-            <ImageUploader
-              key={uploaderKey}
-              multiple={false}
-              maxSizeMB={10}
-              onChange={(files) => setAvatarFile(files[0] ?? null)}
-            />
+            {showUploader ? (
+              <ImageUploader
+                key={uploaderKey}
+                multiple={false}
+                maxSizeMB={10}
+                onChange={(files) => setAvatarFile(files[0] ?? null)}
+              />
+            ) : (
+              // cùng kiểu khung polaroid với danh sách nhân viên
+              <div className="!w-36 bg-surface p-2 shadow-[0_1px_3px_rgb(37_39_38/0.14)]">
+                <div className="relative aspect-square bg-wall">
+                  <Image
+                    src={currentAvatarUrl}
+                    alt="Ảnh đại diện hiện tại"
+                    fill
+                    sizes="144px"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+            )}
+            {currentAvatarUrl && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="!w-fit"
+                onClick={() => {
+                  if (changingAvatar) setAvatarFile(null);
+                  setChangingAvatar((v) => !v);
+                }}
+              >
+                {changingAvatar ? "Giữ ảnh hiện tại" : "Đổi ảnh đại diện"}
+              </Button>
+            )}
           </Field>
 
           <Controller
-            name='name'
+            name="name"
             control={form.control}
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor='staff-name'>Tên nhân viên</FieldLabel>
+                <FieldLabel htmlFor="staff-name">Tên nhân viên</FieldLabel>
                 <Input
                   {...field}
-                  id='staff-name'
-                  type='text'
+                  id="staff-name"
+                  type="text"
                   aria-invalid={fieldState.invalid}
                 />
                 {fieldState.invalid && (
@@ -95,14 +130,14 @@ export default function StaffForm({
           />
 
           <Controller
-            name='description'
+            name="description"
             control={form.control}
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor='staff-desc'>Giới thiệu</FieldLabel>
+                <FieldLabel htmlFor="staff-desc">Giới thiệu</FieldLabel>
                 <Textarea
                   {...field}
-                  id='staff-desc'
+                  id="staff-desc"
                   rows={4}
                   aria-invalid={fieldState.invalid}
                 />
@@ -115,11 +150,11 @@ export default function StaffForm({
 
           {showIsActive && (
             <Controller
-              name='isActive'
+              name="isActive"
               control={form.control}
               render={({ field }) => (
                 <Field>
-                  <div className='flex items-center justify-between'>
+                  <div className="flex items-center justify-between">
                     <FieldLabel>Trạng thái hoạt động</FieldLabel>
                     <Switch
                       checked={field.value}

@@ -1,10 +1,10 @@
-// components/schedule/BookingList.tsx
 "use client";
-
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { Trash2, ChevronDown } from "lucide-react";
+import { Trash2, ChevronDown, Pencil } from "lucide-react";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import bookingApi from "@/api/bookingApi";
@@ -24,6 +24,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+const EditBookingDialog = dynamic(() => import("./EditBookingDialog"), {
+  ssr: false,
+});
+
 const STATUS_FILTERS: { label: string; value?: AppointmentStatus }[] = [
   { label: "Tất cả" },
   { label: "Chờ xác nhận", value: "PENDING" },
@@ -35,7 +39,13 @@ const STATUS_FILTERS: { label: string; value?: AppointmentStatus }[] = [
 function StatusBadge({ status }: { status: AppointmentStatus }) {
   const cfg = STATUS_CONFIG[status];
   return (
-    <span className={cn("whitespace-nowrap rounded-sm px-2 py-0.5 text-xs", cfg.bgColor, cfg.textColor)}>
+    <span
+      className={cn(
+        "whitespace-nowrap rounded-sm px-2 py-0.5 text-xs",
+        cfg.bgColor,
+        cfg.textColor,
+      )}
+    >
       {cfg.label}
     </span>
   );
@@ -58,13 +68,20 @@ function StatusDropdown({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger disabled={isPending} aria-label="Đổi trạng thái" className="flex items-center gap-1 disabled:opacity-50">
+      <DropdownMenuTrigger
+        disabled={isPending}
+        aria-label="Đổi trạng thái"
+        className="flex items-center gap-1 disabled:opacity-50"
+      >
         <StatusBadge status={appointment.status} />
         <ChevronDown className="h-3 w-3 text-sub" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         {transitions.map((s) => (
-          <DropdownMenuItem key={s} onSelect={() => onUpdate(appointment.id, s)}>
+          <DropdownMenuItem
+            key={s}
+            onSelect={() => onUpdate(appointment.id, s)}
+          >
             <span className={cn("h-2 w-2", STATUS_CONFIG[s].dotColor)} />
             {STATUS_CONFIG[s].label}
           </DropdownMenuItem>
@@ -79,6 +96,8 @@ export default function BookingList() {
   const [activeFilter, setActiveFilter] = useState<
     AppointmentStatus | undefined
   >();
+  const [editing, setEditing] = useState<Appointment | null>(null);
+  const [deleting, setDeleting] = useState<Appointment | null>(null);
 
   const { data: appointments = [], isLoading } = useQuery<Appointment[]>({
     queryKey: activeFilter ? ["bookings", activeFilter] : ["bookings"],
@@ -104,6 +123,7 @@ export default function BookingList() {
     mutationFn: (id: number) => bookingApi.deleteBooking(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["bookings"] });
+      setEditing(null);
       toast.success("Đã xoá lịch hẹn.");
     },
     onError: () => {
@@ -117,7 +137,12 @@ export default function BookingList() {
         <h2 className="text-lg font-bold tracking-tight">Danh sách lịch hẹn</h2>
         <div className="flex flex-wrap gap-1.5">
           {STATUS_FILTERS.map((f) => (
-            <Chip key={f.label} selected={activeFilter === f.value} onClick={() => setActiveFilter(f.value)} className="py-1 text-xs">
+            <Chip
+              key={f.label}
+              selected={activeFilter === f.value}
+              onClick={() => setActiveFilter(f.value)}
+              className="py-1 text-xs"
+            >
               {f.label}
             </Chip>
           ))}
@@ -133,13 +158,19 @@ export default function BookingList() {
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-ink text-left">
-                {["Khách hàng", "Thời gian", "Nhân viên", "Dịch vụ", "Trạng thái"].map((h) => (
+                {[
+                  "Khách hàng",
+                  "Thời gian",
+                  "Nhân viên",
+                  "Dịch vụ",
+                  "Trạng thái",
+                ].map((h) => (
                   <th key={h} className="px-3 py-2 font-bold first:pl-0">
                     {h}
                   </th>
                 ))}
                 <th>
-                  <span className="sr-only">Xoá</span>
+                  <span className="sr-only">Thao tác</span>
                 </th>
               </tr>
             </thead>
@@ -151,15 +182,22 @@ export default function BookingList() {
                     <div className="text-xs text-sub">{apt.phone}</div>
                   </td>
                   <td className="whitespace-nowrap px-3 py-3">
-                    <div className="font-num text-base tabular-nums">{format(new Date(apt.appointmentStart), "HH:mm")}</div>
-                    <div className="text-xs text-sub">{format(new Date(apt.appointmentStart), "dd/MM/yyyy")}</div>
+                    <div className="font-num text-base tabular-nums">
+                      {format(new Date(apt.appointmentStart), "HH:mm")}
+                    </div>
+                    <div className="text-xs text-sub">
+                      {format(new Date(apt.appointmentStart), "dd/MM/yyyy")}
+                    </div>
                   </td>
                   <td className="px-3 py-3">{apt.staff.name}</td>
                   <td className="px-3 py-3">
                     <div className="flex flex-col gap-0.5">
                       {apt.appointmentServices.map((as) => (
                         <span key={as.serviceId} className="text-xs text-sub">
-                          {as.service.name} <span className="font-bold text-ink">{as.service.price.toLocaleString("vi-VN")}đ</span>
+                          {as.service.name}{" "}
+                          <span className="font-bold text-ink">
+                            {as.service.price.toLocaleString("vi-VN")}đ
+                          </span>
                         </span>
                       ))}
                     </div>
@@ -171,10 +209,29 @@ export default function BookingList() {
                       isPending={isUpdating}
                     />
                   </td>
-                  <td className="py-3 text-right">
-                    <IconAction aria-label="Xoá lịch hẹn" tone="danger" onClick={() => deleteBooking(apt.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </IconAction>
+                  <td className="py-3">
+                    <div className="flex justify-end">
+                      <IconAction
+                        aria-label="Sửa lịch hẹn"
+                        title={
+                          apt.status === "CANCELLED"
+                            ? "Không thể sửa lịch đã huỷ"
+                            : "Sửa lịch hẹn"
+                        }
+                        disabled={apt.status === "CANCELLED"}
+                        onClick={() => setEditing(apt)}
+                        className="disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </IconAction>
+                      <IconAction
+                        aria-label="Xoá lịch hẹn"
+                        tone="danger"
+                        onClick={() => setDeleting(apt)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </IconAction>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -182,6 +239,31 @@ export default function BookingList() {
           </table>
         </div>
       )}
+
+      {editing && (
+        <EditBookingDialog
+          key={editing.id}
+          booking={editing}
+          onClose={() => setEditing(null)}
+          onDelete={() => setDeleting(editing)}
+        />
+      )}
+
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        title="Xoá lịch hẹn?"
+        description={
+          deleting
+            ? `Lịch hẹn của "${deleting.customerName}" lúc ${format(new Date(deleting.appointmentStart), "HH:mm dd/MM/yyyy")} sẽ bị xoá. Hành động này không thể hoàn tác.`
+            : undefined
+        }
+        confirmLabel="Xoá"
+        onConfirm={() => {
+          if (deleting) deleteBooking(deleting.id);
+          setDeleting(null);
+        }}
+      />
     </section>
   );
 }

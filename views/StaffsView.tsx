@@ -27,6 +27,7 @@ import PageHeader from "@/components/shared/PageHeader";
 import EmptyState from "@/components/shared/EmptyState";
 import { cn } from "@/lib/utils";
 import { useStaffs } from "@/hooks/queries";
+import { getErrorMessage } from "@/lib/errors";
 
 const MAX_DESC = 80;
 
@@ -113,7 +114,18 @@ export default function StaffsView() {
   const { mutate: toggleActive } = useMutation({
     mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) =>
       staffApi.update(id, { isActive }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["staffs"] }),
+    onSuccess: (_, { isActive }) => {
+      queryClient.invalidateQueries({ queryKey: ["staffs"] });
+      toast.success(isActive ? "Đã bật nhân viên." : "Đã tắt nhân viên.");
+    },
+    onError: (error, { isActive }) => {
+      toast.error(
+        getErrorMessage(
+          error,
+          `Không thể ${isActive ? "bật" : "tắt"} nhân viên. Vui lòng thử lại.`,
+        ),
+      );
+    },
   });
 
   // Delete
@@ -169,25 +181,39 @@ export default function StaffsView() {
           {staffList.map((staff) => {
             const avatarSrc = staff.avatarUrl?.avatar ?? FALLBACK_IMAGE;
             return (
-              <li key={staff.id} className="flex flex-col bg-surface p-2.5 shadow-[0_1px_3px_rgb(37_39_38/0.14)]">
+              <li
+                key={staff.id}
+                className="flex flex-col bg-surface p-2.5 shadow-[0_1px_3px_rgb(37_39_38/0.14)]"
+              >
                 <div className="relative aspect-[4/5] bg-wall">
                   <Image
-                    src={typeof avatarSrc === "string" ? avatarSrc : avatarSrc.src}
+                    src={
+                      typeof avatarSrc === "string" ? avatarSrc : avatarSrc.src
+                    }
                     alt={staff.name}
                     fill
-                    className={cn(staff.avatarUrl ? "object-cover" : "object-contain p-10", !staff.isActive && "grayscale opacity-50")}
+                    className={cn(
+                      staff.avatarUrl ? "object-cover" : "object-contain p-10",
+                      !staff.isActive && "grayscale opacity-50",
+                    )}
                     sizes="(max-width:640px) 100vw, 300px"
                   />
                 </div>
                 <div className="flex-1 px-1 pb-3 pt-3">
-                  <h2 className="text-lg font-bold tracking-tight">{staff.name}</h2>
-                  <p className="text-sm text-sub">{truncate(staff.description)}</p>
+                  <h2 className="text-lg font-bold tracking-tight">
+                    {staff.name}
+                  </h2>
+                  <p className="text-sm text-sub">
+                    {truncate(staff.description)}
+                  </p>
                 </div>
                 <div className="flex items-center justify-between border-t border-line pl-1 pt-2">
                   <label className="flex cursor-pointer items-center gap-2 text-sm">
                     <Switch
                       checked={staff.isActive}
-                      onCheckedChange={(checked) => toggleActive({ id: staff.id, isActive: checked })}
+                      onCheckedChange={(checked) =>
+                        toggleActive({ id: staff.id, isActive: checked })
+                      }
                     />
                     Kích hoạt
                   </label>
@@ -240,6 +266,7 @@ export default function StaffsView() {
               isActive: editingStaff.isActive,
             }}
             showIsActive
+            currentAvatarUrl={editingStaff.avatarUrl?.thumbnail}
             isPending={isUpdating}
             onSubmit={handleEditSubmit}
             onCancel={() => {

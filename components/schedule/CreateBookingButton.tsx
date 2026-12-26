@@ -39,8 +39,9 @@ import Chip from "../shared/Chip";
 import LoadingSpinner from "../shared/LoadingSpinner";
 import { useFormMutation } from "@/hooks/useFormMutation";
 import { useServices } from "@/hooks/queries";
+import DatePicker from "./DatePicker";
 
-const createBookingSchema = z.object({
+export const createBookingSchema = z.object({
   customerName: z.string().min(1, "Vui lòng nhập họ tên"),
   phone: z.string().refine(isValidPhoneNumber, {
     message: "Vui lòng nhập đúng số điện thoại",
@@ -51,7 +52,7 @@ const createBookingSchema = z.object({
   serviceIds: z.array(z.number()).min(1, "Vui lòng chọn ít nhất 1 dịch vụ"),
 });
 
-type CreateBookingForm = z.infer<typeof createBookingSchema>;
+export type CreateBookingForm = z.infer<typeof createBookingSchema>;
 
 const STEPS = ["Khách hàng", "Ngày & Giờ", "Dịch vụ"] as const;
 
@@ -160,7 +161,11 @@ export default function CreateBookingButton() {
               aria-current={i === step ? "step" : undefined}
               className={cn(
                 "flex items-center gap-2 rounded-sm px-2.5 py-2 text-xs",
-                i === step ? "bg-mustard font-bold text-ink" : i < step ? "bg-ink text-paper" : "bg-wall text-sub",
+                i === step
+                  ? "bg-mustard font-bold text-ink"
+                  : i < step
+                    ? "bg-ink text-paper"
+                    : "bg-wall text-sub",
               )}
             >
               <span className="font-bold tabular-nums">{i + 1}</span>
@@ -224,14 +229,11 @@ export default function CreateBookingButton() {
           <div className="flex flex-col gap-4">
             <Field>
               <FieldLabel>Ngày</FieldLabel>
-              <input
-                type="date"
-                className="h-10 w-full rounded-md border border-line bg-surface px-3 text-sm"
+              <DatePicker
                 value={selectedDate}
-                onChange={(e) => {
-                  form.setValue("date", e.target.value, {
-                    shouldValidate: true,
-                  });
+                invalid={!!form.formState.errors.date}
+                onChange={(date) => {
+                  form.setValue("date", date, { shouldValidate: true });
                   form.setValue("slot", "");
                   form.setValue("staffId", undefined as any);
                 }}
@@ -285,9 +287,7 @@ export default function CreateBookingButton() {
                     Ngày này không làm việc
                   </p>
                 ) : availableSlots.length === 0 ? (
-                  <p className="text-sm text-sub">
-                    Không còn slot trống
-                  </p>
+                  <p className="text-sm text-sub">Không còn slot trống</p>
                 ) : (
                   <div className="grid grid-cols-4 gap-2 max-h-40 overflow-y-auto">
                     {availableSlots.map((s) => (

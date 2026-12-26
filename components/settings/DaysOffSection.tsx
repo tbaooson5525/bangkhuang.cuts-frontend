@@ -55,7 +55,10 @@ export default function DaysOffSection() {
   });
 
   return (
-    <Section title="Ngày nghỉ" hint="Khách không đặt được lịch vào những ngày này.">
+    <Section
+      title="Ngày nghỉ"
+      hint="Khách không đặt được lịch vào những ngày này."
+    >
       <div className="mb-4 flex flex-wrap gap-2">
         <Input
           type="date"
@@ -87,19 +90,30 @@ export default function DaysOffSection() {
           {[...daysOff]
             .sort((a, b) => a.date.localeCompare(b.date))
             .map((d) => (
-              <li key={d.date} className="flex items-center justify-between gap-3 py-2">
+              <li
+                key={d.date}
+                className="flex items-center justify-between gap-3 py-2"
+              >
                 <div>
                   <span className="text-sm font-bold">
-                    {new Date(d.date + "T00:00:00").toLocaleDateString("vi-VN", {
+                    {new Date(
+                      d.date.slice(0, 10) + "T00:00:00",
+                    ).toLocaleDateString("vi-VN", {
                       weekday: "short",
                       year: "numeric",
                       month: "long",
                       day: "numeric",
                     })}
                   </span>
-                  {d.reason && <span className="ml-3 text-sm text-sub">{d.reason}</span>}
+                  {d.reason && (
+                    <span className="ml-3 text-sm text-sub">{d.reason}</span>
+                  )}
                 </div>
-                <IconAction aria-label="Xoá ngày nghỉ" tone="danger" onClick={() => setConfirmDeleteDate(d.date)}>
+                <IconAction
+                  aria-label="Xoá ngày nghỉ"
+                  tone="danger"
+                  onClick={() => setConfirmDeleteDate(d.date)}
+                >
                   <Trash2 className="w-4 h-4" />
                 </IconAction>
               </li>

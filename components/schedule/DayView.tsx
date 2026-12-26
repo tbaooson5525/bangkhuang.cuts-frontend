@@ -23,8 +23,15 @@ const minutesOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
 /** Xếp các lịch trùng giờ (mỗi lịch cao 60 phút) thành cột cạnh nhau. */
 function layout(list: Appointment[]) {
-  const sorted = [...list].sort((a, b) => Date.parse(a.appointmentStart) - Date.parse(b.appointmentStart));
-  const placed: { apt: Appointment; start: number; lane: number; lanes: number }[] = [];
+  const sorted = [...list].sort(
+    (a, b) => Date.parse(a.appointmentStart) - Date.parse(b.appointmentStart),
+  );
+  const placed: {
+    apt: Appointment;
+    start: number;
+    lane: number;
+    lanes: number;
+  }[] = [];
   let group: typeof placed = [];
   let ends: number[] = [];
   const close = () => {
@@ -64,14 +71,25 @@ export function DayView({ selectedDate, appointments }: DayViewProps) {
         <h2 className="text-lg font-bold tracking-tight first-letter:uppercase">
           {format(selectedDate, "EEEE, d MMMM yyyy", { locale: vi })}
         </h2>
-        <span className="text-sm text-sub">{dayAppointments.length} lịch hẹn</span>
+        <span className="text-sm text-sub">
+          {dayAppointments.length} lịch hẹn
+        </span>
       </div>
 
-      <div className="scroll-quiet relative flex-1 overflow-y-auto" ref={scrollRef}>
+      <div
+        className="scroll-quiet relative flex-1 overflow-y-auto"
+        ref={scrollRef}
+      >
         <div className="relative" style={{ height: 24 * HOUR_HEIGHT }}>
           {HOURS.map((hour) => (
-            <div key={hour} className="absolute inset-x-0 border-t border-line/60" style={{ top: hour * HOUR_HEIGHT }}>
-              <span className="block w-14 pt-1 text-right text-xs tabular-nums text-sub">{hour}:00</span>
+            <div
+              key={hour}
+              className="absolute inset-x-0 border-t border-line/60"
+              style={{ top: hour * HOUR_HEIGHT }}
+            >
+              <span className="block w-14 pt-1 text-right text-xs tabular-nums text-sub">
+                {hour}:00
+              </span>
             </div>
           ))}
 
@@ -88,8 +106,18 @@ export function DayView({ selectedDate, appointments }: DayViewProps) {
             {layout(dayAppointments).map(({ apt, start, lane, lanes }) => (
               <div
                 key={apt.id}
-                title={[apt.customerName, apt.phone, apt.staff.name, apt.comment].filter(Boolean).join("\n")}
-                className={cn("absolute overflow-hidden rounded-sm border-l-[3px] px-2 py-1 text-xs hover:z-20", TONE[apt.status])}
+                title={[
+                  apt.customerName,
+                  apt.phone,
+                  apt.staff.name,
+                  apt.comment,
+                ]
+                  .filter(Boolean)
+                  .join("\n")}
+                className={cn(
+                  "absolute overflow-hidden rounded-sm border-l-[3px] px-2 py-1 text-xs hover:z-20",
+                  TONE[apt.status],
+                )}
                 style={{
                   top: start * (HOUR_HEIGHT / 60) + 1,
                   height: HOUR_HEIGHT - 3,
@@ -98,12 +126,15 @@ export function DayView({ selectedDate, appointments }: DayViewProps) {
                 }}
               >
                 <div className="truncate font-bold">
-                  {format(new Date(apt.appointmentStart), "HH:mm")} {apt.customerName}
+                  {format(new Date(apt.appointmentStart), "HH:mm")}{" "}
+                  {apt.customerName}
                 </div>
                 <div className="truncate">
                   {apt.staff.name}, {apt.phone}
                 </div>
-                {apt.comment && <div className="truncate opacity-80">{apt.comment}</div>}
+                {apt.comment && (
+                  <div className="truncate opacity-80">{apt.comment}</div>
+                )}
               </div>
             ))}
           </div>

@@ -25,6 +25,7 @@ import PageHeader from "@/components/shared/PageHeader";
 import EmptyState from "@/components/shared/EmptyState";
 import { cn } from "@/lib/utils";
 import { useServices } from "@/hooks/queries";
+import { getErrorMessage } from "@/lib/errors";
 
 export default function ServicesView() {
   const queryClient = useQueryClient();
@@ -79,7 +80,18 @@ export default function ServicesView() {
   const { mutate: toggleActive } = useMutation({
     mutationFn: ({ id, isActive }: { id: number; isActive: boolean }) =>
       serviceApi.update(id, { isActive }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["services"] }),
+    onSuccess: (_, { isActive }) => {
+      queryClient.invalidateQueries({ queryKey: ["services"] });
+      toast.success(isActive ? "Đã bật dịch vụ." : "Đã tắt dịch vụ.");
+    },
+    onError: (error, { isActive }) => {
+      toast.error(
+        getErrorMessage(
+          error,
+          `Không thể ${isActive ? "bật" : "tắt"} dịch vụ. Vui lòng thử lại.`,
+        ),
+      );
+    },
   });
 
   // Delete
@@ -126,19 +138,38 @@ export default function ServicesView() {
       ) : (
         <ul className="divide-y divide-line">
           {services.map((service) => (
-            <li key={service.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 py-5">
-              <div className={cn("min-w-[200px] flex-1", !service.isActive && "opacity-45")}>
-                <h2 className="text-lg font-bold tracking-tight">{service.name}</h2>
-                <p className="max-w-[60ch] text-sm text-sub">{service.description || "Chưa có mô tả"}</p>
+            <li
+              key={service.id}
+              className="flex flex-wrap items-center gap-x-6 gap-y-3 py-5"
+            >
+              <div
+                className={cn(
+                  "min-w-[200px] flex-1",
+                  !service.isActive && "opacity-45",
+                )}
+              >
+                <h2 className="text-lg font-bold tracking-tight">
+                  {service.name}
+                </h2>
+                <p className="max-w-[60ch] text-sm text-sub">
+                  {service.description || "Chưa có mô tả"}
+                </p>
               </div>
-              <span className={cn("font-num text-2xl tabular-nums", !service.isActive && "opacity-45")}>
+              <span
+                className={cn(
+                  "font-num text-2xl tabular-nums",
+                  !service.isActive && "opacity-45",
+                )}
+              >
                 {service.price.toLocaleString("vi-VN")}đ
               </span>
               <div className="flex items-center gap-3">
                 <Switch
                   aria-label={`Kích hoạt ${service.name}`}
                   checked={service.isActive}
-                  onCheckedChange={(checked) => toggleActive({ id: service.id, isActive: checked })}
+                  onCheckedChange={(checked) =>
+                    toggleActive({ id: service.id, isActive: checked })
+                  }
                 />
                 <RowActions
                   onEdit={() => openEdit(service)}
