@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -12,8 +11,9 @@ import FormActions from "@/components/shared/FormActions";
 import { useDrawer } from "@/hooks/useDrawer";
 import { useFormMutation } from "@/hooks/useFormMutation";
 import galleryApi from "@/api/galleryApi";
-import type { GalleryTheme } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import Chip from "@/components/shared/Chip";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
+import { useThemes } from "@/hooks/queries";
 
 export default function AddImagesDrawer() {
   const drawer = useDrawer();
@@ -22,11 +22,7 @@ export default function AddImagesDrawer() {
   const [uploaderKey, setUploaderKey] = useState(0);
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  const { data: themes = [], isLoading: loadingThemes } = useQuery<
-    GalleryTheme[]
-  >({
-    queryKey: ["gallery-themes"],
-    queryFn: () => galleryApi.getThemes().then((r) => r.data),
+  const { data: themes = [], isLoading: loadingThemes } = useThemes({
     enabled: drawer.open,
   });
 
@@ -39,13 +35,7 @@ export default function AddImagesDrawer() {
       const sigRes = await galleryApi.getUploadSignature("gallery");
       const sig = sigRes.data;
 
-      const images = await galleryApi.uploadManyToCloudinary(imageFiles, {
-        signature: sig.signature,
-        timestamp: sig.timestamp,
-        apiKey: sig.apiKey,
-        cloudName: sig.cloudName,
-        folder: sig.folder,
-      });
+      const images = await galleryApi.uploadManyToCloudinary(imageFiles, sig);
 
       return galleryApi.addImages({ themeId: selectedThemeId, images });
     },
@@ -89,7 +79,7 @@ export default function AddImagesDrawer() {
   return (
     <>
       <Button onClick={drawer.onOpen}>
-        <Upload className="w-4 h-4 mr-2" />
+        <Upload className="w-4 h-4" />
         Thêm ảnh
       </Button>
 
@@ -102,31 +92,23 @@ export default function AddImagesDrawer() {
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           {/* Tag selection */}
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-neutral-700 dark:text-white/70">
-              Chọn tag
-            </p>
+            <p className="text-sm font-bold">Chọn tag</p>
             {loadingThemes ? (
-              <div className="w-5 h-5 rounded-full border-2 border-neutral-300 border-t-neutral-800 animate-spin" />
+              <LoadingSpinner size="sm" className="justify-start py-2" />
             ) : themes.length === 0 ? (
-              <p className="text-sm text-neutral-400 dark:text-white/30">
+              <p className="text-sm text-sub">
                 Chưa có tag nào. Hãy tạo tag trước.
               </p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {themes.map((theme) => (
-                  <button
+                  <Chip
                     key={theme.id}
-                    type="button"
+                    selected={selectedThemeId === theme.id}
                     onClick={() => setSelectedThemeId(theme.id)}
-                    className={cn(
-                      "px-3 py-1.5 rounded-full text-sm border transition-colors",
-                      selectedThemeId === theme.id
-                        ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white"
-                        : "border-neutral-200 dark:border-white/10 hover:border-neutral-400 dark:hover:border-white/30 text-neutral-600 dark:text-white/60",
-                    )}
                   >
                     {theme.name}
-                  </button>
+                  </Chip>
                 ))}
               </div>
             )}
@@ -134,7 +116,7 @@ export default function AddImagesDrawer() {
 
           {/* Image upload */}
           <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium text-neutral-700 dark:text-white/70">
+            <p className="text-sm font-bold">
               Chọn ảnh ({imageFiles.length} ảnh)
             </p>
             <ImageUploader

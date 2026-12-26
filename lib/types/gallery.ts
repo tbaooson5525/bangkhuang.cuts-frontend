@@ -32,11 +32,12 @@ export type UpdateThemePayload = {
   isActive?: boolean;
 };
 
-export type AddImagesPayload = {
-  themeId: number;
-  publicIds: string[];
-};
-
-export type ReorderImagesPayload = {
-  images: { id: number; order: number }[];
+export type UploadedImage = { publicId: string; width: number; height: number };
+export type AddImagesPayload = { themeId: number; images: UploadedImage[] };
+export type CloudinarySignature = {
+  signature: string;
+  timestamp: number;
+  apiKey: string;
+  cloudName: string;
+  folder: string;
 };

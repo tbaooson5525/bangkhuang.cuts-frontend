@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import ConfirmDialog from "@/components/shared/ConfirmDialog";
+import IconAction from "@/components/shared/IconAction";
 
 type Props = {
   onEdit: () => void;
@@ -21,19 +22,13 @@ export default function RowActions({
 
   return (
     <>
-      <div className='flex items-center justify-end gap-1'>
-        <button
-          onClick={onEdit}
-          className='p-1.5 rounded-lg text-neutral-400 dark:text-white/30 hover:bg-neutral-100 dark:hover:bg-white/[0.06] hover:text-neutral-700 dark:hover:text-white transition-colors'
-        >
-          <Pencil className='w-4 h-4' />
-        </button>
-        <button
-          onClick={() => setConfirmOpen(true)}
-          className='p-1.5 rounded-lg text-neutral-400 dark:text-white/30 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-500 transition-colors'
-        >
-          <Trash2 className='w-4 h-4' />
-        </button>
+      <div className="flex items-center justify-end gap-1">
+        <IconAction aria-label="Sửa" onClick={onEdit}>
+          <Pencil className="w-4 h-4" />
+        </IconAction>
+        <IconAction aria-label="Xoá" tone="danger" onClick={() => setConfirmOpen(true)}>
+          <Trash2 className="w-4 h-4" />
+        </IconAction>
       </div>
 
       <ConfirmDialog
@@ -41,7 +36,7 @@ export default function RowActions({
         onOpenChange={setConfirmOpen}
         title={deleteTitle}
         description={deleteDescription}
-        confirmLabel='Xoá'
+        confirmLabel="Xoá"
         onConfirm={() => {
           setConfirmOpen(false);
           onDelete();

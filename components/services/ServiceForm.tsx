@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -45,11 +44,6 @@ export default function ServiceForm({
     resolver: zodResolver(serviceSchema),
     defaultValues: { name: "", price: "", description: "", ...defaultValues },
   });
-
-  useEffect(() => {
-    if (defaultValues)
-      form.reset({ name: "", price: "", description: "", ...defaultValues });
-  }, [defaultValues, form]);
 
   return (
     <form
@@ -105,7 +99,7 @@ export default function ServiceForm({
               <Field data-invalid={fieldState.invalid}>
                 <FieldLabel htmlFor='service-desc'>
                   Mô tả{" "}
-                  <span className='text-neutral-400 font-normal'>
+                  <span className='text-sub font-normal'>
                     (không bắt buộc)
                   </span>
                 </FieldLabel>

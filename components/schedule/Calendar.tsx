@@ -2,104 +2,68 @@
 
 import { useState } from "react";
 import { format } from "date-fns";
-import { useQuery } from "@tanstack/react-query";
-import { MonthPicker } from "./MonthPicker";
+import { vi } from "date-fns/locale";
+import LoadingSpinner from "@/components/shared/LoadingSpinner";
+import { useBookings } from "@/hooks/queries";
+import { STATUS_CONFIG } from "@/lib/constants/appointment";
+import { cn } from "@/lib/utils";
 import { DayView } from "./DayView";
-import Card from "../shared/Card";
-import bookingApi from "@/api/bookingApi";
-import { Appointment } from "@/lib/types";
+import { MonthPicker } from "./MonthPicker";
 
 export default function Calendar() {
   const [selectedDate, setSelectedDate] = useState(new Date());
 
-  const { data: appointments = [], isLoading } = useQuery<Appointment[]>({
-    queryKey: ["bookings"],
-    queryFn: () => bookingApi.getAllBookings().then((r) => r.data),
-  });
+  const { data: appointments = [], isLoading } = useBookings();
 
   const upcomingAppointments = appointments
     .filter((apt) => new Date(apt.appointmentStart) > new Date())
-    .sort(
-      (a, b) =>
-        new Date(a.appointmentStart).getTime() -
-        new Date(b.appointmentStart).getTime(),
-    )
+    .sort((a, b) => new Date(a.appointmentStart).getTime() - new Date(b.appointmentStart).getTime())
     .slice(0, 5);
 
   return (
-    <div className='flex gap-5 mt-5'>
-      {/* Sidebar */}
-      <aside className='w-80 flex flex-col gap-6 overflow-y-auto hidden md:flex shrink-0'>
-        <Card>
-          <MonthPicker
-            selectedDate={selectedDate}
-            onDateSelect={setSelectedDate}
-          />
-        </Card>
+    <div className="sched">
+      <div className="flex min-w-0 flex-col gap-8">
+        <MonthPicker selectedDate={selectedDate} onDateSelect={setSelectedDate} />
 
-        <Card className='flex-1 p-4'>
-          <div className='flex justify-between items-center mb-3'>
-            <h3 className='text-sm font-semibold text-neutral-900 dark:text-white'>
-              Sắp tới
-            </h3>
-            <button
-              onClick={() => setSelectedDate(new Date())}
-              className='px-3 py-1.5 rounded-md text-xs text-neutral-500 dark:text-white/40 hover:bg-neutral-100 dark:hover:bg-white/[0.06] transition-colors'
-            >
+        <div>
+          <div className="mb-2 flex items-center justify-between border-t border-line pt-3">
+            <h3 className="text-sm font-bold">Sắp tới</h3>
+            <button type="button" onClick={() => setSelectedDate(new Date())} className="rounded-md border border-line px-2.5 py-1 text-xs text-sub hover:border-ink hover:text-ink">
               Hôm nay
             </button>
           </div>
 
           {isLoading ? (
-            <div className='flex justify-center py-4'>
-              <div className='w-5 h-5 rounded-full border-2 border-neutral-300 dark:border-white/20 border-t-neutral-800 dark:border-t-white animate-spin' />
-            </div>
+            <LoadingSpinner size="sm" />
           ) : upcomingAppointments.length === 0 ? (
-            <p className='text-xs text-neutral-400 dark:text-white/30 text-center py-4'>
-              Không có lịch hẹn sắp tới
-            </p>
+            <p className="py-4 text-xs text-sub">Không có lịch hẹn sắp tới</p>
           ) : (
-            <div className='space-y-2'>
+            <ul className="divide-y divide-line">
               {upcomingAppointments.map((apt) => {
                 const startDate = new Date(apt.appointmentStart);
                 return (
-                  <div
-                    key={apt.id}
-                    className='p-3 rounded-lg border border-neutral-100 dark:border-white/[0.06] hover:bg-neutral-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer'
-                    onClick={() => setSelectedDate(startDate)}
-                  >
-                    <div className='flex justify-between items-start mb-1'>
-                      <span className='text-xs font-medium text-neutral-900 dark:text-white'>
-                        {format(startDate, "MMM d, h:mm a")}
+                  <li key={apt.id}>
+                    <button type="button" className="flex w-full gap-3 py-2.5 text-left hover:bg-wall" onClick={() => setSelectedDate(startDate)}>
+                      <span aria-hidden className={cn("w-1 shrink-0", STATUS_CONFIG[apt.status].dotColor)} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-bold first-letter:uppercase">
+                          {format(startDate, "EEEEEE, d/M · HH:mm", { locale: vi })}
+                        </span>
+                        <span className="block truncate text-sm">{apt.customerName}</span>
+                        <span className="block truncate text-xs text-sub">{apt.staff.name}</span>
                       </span>
-                      <span
-                        className={`w-2 h-2 rounded-full shrink-0 mt-0.5 ${
-                          apt.status === "CONFIRMED"
-                            ? "bg-blue-500"
-                            : apt.status === "PENDING"
-                              ? "bg-yellow-500"
-                              : "bg-red-500"
-                        }`}
-                      />
-                    </div>
-                    <p className='text-xs text-neutral-500 dark:text-white/40 truncate'>
-                      {apt.customerName}
-                    </p>
-                    <p className='text-xs text-neutral-400 dark:text-white/30 truncate'>
-                      {apt.staff.name}
-                    </p>
-                  </div>
+                    </button>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
-        </Card>
-      </aside>
+        </div>
+      </div>
 
-      {/* Day View */}
-      <Card className='flex-1 overflow-hidden p-0'>
+      <div className="h-[640px] min-w-0 overflow-hidden rounded-lg bg-surface">
         <DayView selectedDate={selectedDate} appointments={appointments} />
-      </Card>
+      </div>
     </div>
   );
 }

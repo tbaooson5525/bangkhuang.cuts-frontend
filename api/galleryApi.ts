@@ -1,5 +1,10 @@
 import { publicClient, adminClient } from "./axios";
 import axios from "axios";
+import type {
+  AddImagesPayload,
+  CloudinarySignature,
+  UploadedImage,
+} from "@/lib/types";
 
 class GalleryApi {
   // ── Public ────────────────────────────────────────────────────
@@ -12,16 +17,7 @@ class GalleryApi {
     adminClient.get(`/admin/gallery/sign`, { params: { folder } });
 
   // Upload thẳng lên Cloudinary — không qua BE
-  uploadToCloudinary = async (
-    file: File,
-    signature: {
-      signature: string;
-      timestamp: number;
-      apiKey: string;
-      cloudName: string;
-      folder: string;
-    },
-  ) => {
+  uploadToCloudinary = async (file: File, signature: CloudinarySignature) => {
     const form = new FormData();
     form.append("file", file);
     form.append("signature", signature.signature);
@@ -44,9 +40,9 @@ class GalleryApi {
   // Upload nhiều ảnh song song — dùng chung 1 signature
   uploadManyToCloudinary = async (
     files: File[],
-    signature: Parameters<GalleryApi["uploadToCloudinary"]>[1],
+    signature: CloudinarySignature,
   ) => {
-    const out: { publicId: string; width: number; height: number }[] = [];
+    const out: UploadedImage[] = [];
     for (let i = 0; i < files.length; i += 5)
       out.push(
         ...(await Promise.all(
@@ -74,10 +70,8 @@ class GalleryApi {
 
   // ── Admin — Images ────────────────────────────────────────────
 
-  addImages = (data: {
-    themeId: number;
-    images: { publicId: string; width: number; height: number }[];
-  }) => adminClient.post(`/admin/gallery/images`, data);
+  addImages = (data: AddImagesPayload) =>
+    adminClient.post(`/admin/gallery/images`, data);
   deleteImages = (ids: number[]) =>
     adminClient.post(`/admin/gallery/images/bulk-delete`, { ids });
   moveImages = (ids: number[], themeId: number) =>

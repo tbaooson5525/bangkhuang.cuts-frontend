@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
+import { getErrorMessage } from "@/lib/errors";
 
 type Options<TData, TVariables> = {
   mutationFn: (variables: TVariables) => Promise<TData>;
@@ -27,15 +28,12 @@ export function useFormMutation<TData = unknown, TVariables = unknown>({
       onSuccess?.(data);
     },
     onError: (error) => {
-      const message = isAxiosError(error)
-        ? (error.response?.data?.message ?? "Lỗi server, vui lòng thử lại")
-        : "Lỗi server, vui lòng thử lại";
-      onError?.(message);
+      onError?.(getErrorMessage(error));
     },
   });
 
   const errorMessage = isAxiosError(mutation.error)
-    ? (mutation.error.response?.data?.message ?? "Lỗi server, vui lòng thử lại")
+    ? getErrorMessage(mutation.error)
     : null;
 
   return { ...mutation, errorMessage };

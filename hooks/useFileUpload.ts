@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   type ChangeEvent,
   type DragEvent,
   type InputHTMLAttributes,
@@ -120,6 +121,18 @@ export const useFileUpload = (
       return null;
     },
     [accept, maxSize],
+  );
+
+  // Giải phóng ảnh xem trước khi rời trang hoặc đóng form
+  const filesRef = useRef(state.files);
+  filesRef.current = state.files;
+  useEffect(
+    () => () => {
+      for (const f of filesRef.current) {
+        if (f.preview?.startsWith("blob:")) URL.revokeObjectURL(f.preview);
+      }
+    },
+    [],
   );
 
   const createPreview = useCallback(

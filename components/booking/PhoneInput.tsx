@@ -101,6 +101,7 @@ const CountrySelect = ({
       <PopoverTrigger asChild>
         <Button
           type='button'
+          aria-label='Chọn mã quốc gia'
           variant='outline'
           className='flex gap-1 rounded-e-none rounded-s-lg border-r-0 px-3 focus:z-10'
           disabled={disabled}
@@ -134,11 +135,11 @@ const CountrySelect = ({
                 }
               }, 0);
             }}
-            placeholder='Search country...'
+            placeholder='Tìm quốc gia...'
           />
           <CommandList>
             <ScrollArea ref={scrollAreaRef} className='h-72'>
-              <CommandEmpty>No country found.</CommandEmpty>
+              <CommandEmpty>Không tìm thấy quốc gia.</CommandEmpty>
               <CommandGroup>
                 {countryList.map(({ value, label }) =>
                   value ? (

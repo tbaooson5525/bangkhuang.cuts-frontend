@@ -2,22 +2,16 @@ import { cn } from "@/lib/utils";
 
 type Props = { className?: string; size?: "sm" | "md" | "lg" };
 
-const sizes = {
-  sm: "w-5 h-5",
-  md: "w-7 h-7",
-  lg: "w-8 h-8",
-};
+const sizes = { sm: "h-2 w-2", md: "h-3 w-3", lg: "h-4 w-4" };
+const colors = ["bg-shu", "bg-mustard", "bg-moss", "bg-taupe"];
 
+/** Bốn viên gạch lần lượt sáng lên. */
 export default function LoadingSpinner({ className, size = "md" }: Props) {
   return (
-    <div className='flex justify-center py-10'>
-      <div
-        className={cn(
-          "rounded-full border-2 border-neutral-300 border-t-neutral-800 animate-spin",
-          sizes[size],
-          className,
-        )}
-      />
+    <div role="status" aria-label="Đang tải" className={cn("flex justify-center gap-[3px] py-10", className)}>
+      {colors.map((color, i) => (
+        <span key={color} className={cn("tile-load", sizes[size], color)} style={{ animationDelay: `${i * 0.12}s` }} />
+      ))}
     </div>
   );
 }

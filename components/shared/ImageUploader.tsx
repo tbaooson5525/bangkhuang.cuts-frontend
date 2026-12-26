@@ -62,7 +62,7 @@ export default function ImageUploader({
       <div className='flex flex-col gap-2'>
         <div className='relative'>
           <div
-            className='relative flex min-h-52 flex-col items-center justify-center overflow-hidden rounded-xl border border-input border-dashed p-4 transition-colors hover:bg-accent/50 has-disabled:pointer-events-none has-[input:focus]:border-ring has-[img]:border-none has-disabled:opacity-50 has-[input:focus]:ring-[3px] has-[input:focus]:ring-ring/50 data-[dragging=true]:bg-accent/50'
+            className='relative flex min-h-52 flex-col items-center justify-center overflow-hidden rounded-lg border border-input border-dashed p-4 transition-colors hover:bg-accent/50 has-disabled:pointer-events-none has-[input:focus]:border-ring has-[img]:border-none has-disabled:opacity-50 has-[input:focus]:ring-[3px] has-[input:focus]:ring-ring/50 data-[dragging=true]:bg-accent/50'
             data-dragging={isDragging || undefined}
             onClick={openFileDialog}
             onDragEnter={handleDragEnter}
@@ -74,7 +74,7 @@ export default function ImageUploader({
           >
             <input
               {...getInputProps()}
-              aria-label='Upload file'
+              aria-label='Chọn ảnh'
               className='sr-only'
             />
             {previewUrl ? (
@@ -94,10 +94,10 @@ export default function ImageUploader({
                   <ImageUpIcon className='size-4 opacity-60' />
                 </div>
                 <p className='mb-1.5 font-medium text-sm'>
-                  Drop your image here or click to browse
+                  Kéo ảnh vào đây hoặc bấm để chọn
                 </p>
                 <p className='text-muted-foreground text-xs'>
-                  Max size: {maxSizeMB}MB
+                  Tối đa {maxSizeMB}MB
                 </p>
               </div>
             )}
@@ -105,7 +105,7 @@ export default function ImageUploader({
           {previewUrl && (
             <div className='absolute top-4 right-4'>
               <button
-                aria-label='Remove image'
+                aria-label='Xoá ảnh'
                 className='z-50 flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white outline-none transition-[color,box-shadow] hover:bg-black/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50'
                 onClick={(e) => {
                   e.stopPropagation();
@@ -134,7 +134,7 @@ export default function ImageUploader({
   return (
     <div className='flex flex-col gap-2'>
       <div
-        className='relative flex min-h-52 flex-col items-center not-data-[files]:justify-center overflow-hidden rounded-xl border border-input border-dashed p-4 transition-colors has-[input:focus]:border-ring has-[input:focus]:ring-[3px] has-[input:focus]:ring-ring/50 data-[dragging=true]:bg-accent/50'
+        className='relative flex min-h-52 flex-col items-center not-data-[files]:justify-center overflow-hidden rounded-lg border border-input border-dashed p-4 transition-colors has-[input:focus]:border-ring has-[input:focus]:ring-[3px] has-[input:focus]:ring-ring/50 data-[dragging=true]:bg-accent/50'
         data-dragging={isDragging || undefined}
         data-files={files.length > 0 || undefined}
         onDragEnter={handleDragEnter}
@@ -144,16 +144,17 @@ export default function ImageUploader({
       >
         <input
           {...getInputProps()}
-          aria-label='Upload image file'
+          aria-label='Chọn ảnh'
           className='sr-only'
         />
         {files.length > 0 ? (
           <div className='flex w-full flex-col gap-3'>
             <div className='flex items-center justify-between gap-2'>
               <h3 className='truncate font-medium text-sm'>
-                Uploaded Files ({files.length})
+                Ảnh đã chọn ({files.length})
               </h3>
               <Button
+                type='button'
                 disabled={files.length >= maxFiles}
                 onClick={openFileDialog}
                 size='sm'
@@ -163,7 +164,7 @@ export default function ImageUploader({
                   aria-hidden='true'
                   className='-ms-0.5 size-3.5 opacity-60'
                 />
-                Add more
+                Thêm nữa
               </Button>
             </div>
             <div className='grid grid-cols-2 gap-4 md:grid-cols-3'>
@@ -178,7 +179,8 @@ export default function ImageUploader({
                     src={file.preview}
                   />
                   <Button
-                    aria-label='Remove image'
+                    type='button'
+                    aria-label='Xoá ảnh'
                     className='-top-2 -right-2 absolute size-6 rounded-full border-2 border-background shadow-none focus-visible:border-background'
                     onClick={() => removeFile(file.id)}
                     size='icon'
@@ -197,13 +199,13 @@ export default function ImageUploader({
             >
               <ImageIcon className='size-4 opacity-60' />
             </div>
-            <p className='mb-1.5 font-medium text-sm'>Drop your images here</p>
+            <p className='mb-1.5 font-medium text-sm'>Kéo ảnh vào đây</p>
             <p className='text-muted-foreground text-xs'>
-              SVG, PNG, JPG or GIF (max. {maxSizeMB}MB)
+              SVG, PNG, JPG, GIF hoặc WEBP (tối đa {maxSizeMB}MB)
             </p>
-            <Button className='mt-4' onClick={openFileDialog} variant='outline'>
+            <Button type='button' className='mt-4' onClick={openFileDialog} variant='outline'>
               <UploadIcon aria-hidden='true' className='-ms-1 opacity-60' />
-              Select images
+              Chọn ảnh
             </Button>
           </div>
         )}

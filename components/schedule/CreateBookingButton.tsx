@@ -32,11 +32,13 @@ import {
 } from "../ui/input-group";
 import { PhoneInput } from "../booking/PhoneInput";
 import availabilityApi from "@/api/availabilityApi";
-import serviceApi from "@/api/serviceApi";
 import bookingApi from "@/api/bookingApi";
-import { AvailabilityResponse, Service } from "@/lib/types";
+import { AvailabilityResponse } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import Chip from "../shared/Chip";
+import LoadingSpinner from "../shared/LoadingSpinner";
 import { useFormMutation } from "@/hooks/useFormMutation";
+import { useServices } from "@/hooks/queries";
 
 const createBookingSchema = z.object({
   customerName: z.string().min(1, "Vui lòng nhập họ tên"),
@@ -78,12 +80,10 @@ export default function CreateBookingButton() {
     queryFn: () =>
       availabilityApi.getAvailability(selectedDate).then((r) => r.data),
     enabled: !!selectedDate,
+    staleTime: 0,
   });
 
-  const { data: services = [] } = useQuery<Service[]>({
-    queryKey: ["services"],
-    queryFn: () => serviceApi.getAll().then((r) => r.data),
-  });
+  const { data: services = [] } = useServices();
 
   const handleClose = () => {
     setOpen(false);
@@ -140,11 +140,11 @@ export default function CreateBookingButton() {
         <Button>Thêm lịch hẹn</Button>
       </DialogTrigger>
 
-      <DialogContent className='max-w-md'>
+      <DialogContent aria-describedby={undefined} className="max-w-md">
         {/* Loading overlay */}
         {isPending && (
-          <div className='absolute inset-0 bg-white/60 dark:bg-black/40 backdrop-blur-[2px] flex items-center justify-center z-10 rounded-lg'>
-            <div className='w-8 h-8 rounded-full border-2 border-neutral-300 dark:border-white/20 border-t-neutral-800 dark:border-t-white animate-spin' />
+          <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-paper/70">
+            <LoadingSpinner />
           </div>
         )}
 
@@ -153,49 +153,28 @@ export default function CreateBookingButton() {
         </DialogHeader>
 
         {/* Step indicator */}
-        <div className='flex items-center gap-2 mb-2'>
+        <ol className="grid grid-cols-3 gap-[3px]">
           {STEPS.map((label, i) => (
-            <div key={label} className='flex items-center gap-2'>
-              <div
-                className={cn(
-                  "w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold transition-colors",
-                  i <= step
-                    ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900"
-                    : "bg-neutral-200 dark:bg-white/10 text-neutral-500 dark:text-white/40",
-                )}
-              >
-                {i + 1}
-              </div>
-              <span
-                className={cn(
-                  "text-xs",
-                  i === step
-                    ? "text-neutral-900 dark:text-white font-medium"
-                    : "text-neutral-400 dark:text-white/30",
-                )}
-              >
-                {label}
-              </span>
-              {i < STEPS.length - 1 && (
-                <div
-                  className={cn(
-                    "flex-1 h-px w-6",
-                    i < step
-                      ? "bg-neutral-900 dark:bg-white"
-                      : "bg-neutral-200 dark:bg-white/10",
-                  )}
-                />
+            <li
+              key={label}
+              aria-current={i === step ? "step" : undefined}
+              className={cn(
+                "flex items-center gap-2 rounded-sm px-2.5 py-2 text-xs",
+                i === step ? "bg-mustard font-bold text-ink" : i < step ? "bg-ink text-paper" : "bg-wall text-sub",
               )}
-            </div>
+            >
+              <span className="font-bold tabular-nums">{i + 1}</span>
+              <span className="truncate">{label}</span>
+            </li>
           ))}
-        </div>
+        </ol>
 
         {/* Step 0: Thông tin khách */}
         {step === 0 && (
           <FieldGroup>
             <FieldSet>
               <Controller
-                name='customerName'
+                name="customerName"
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
@@ -203,12 +182,12 @@ export default function CreateBookingButton() {
                     <InputGroup>
                       <InputGroupInput
                         {...field}
-                        type='text'
-                        placeholder='Nhập họ tên'
+                        type="text"
+                        placeholder="Nhập họ tên"
                         aria-invalid={fieldState.invalid}
                       />
                       <InputGroupAddon>
-                        <User className='w-4 h-4' />
+                        <User className="w-4 h-4" />
                       </InputGroupAddon>
                     </InputGroup>
                     {fieldState.invalid && (
@@ -219,15 +198,15 @@ export default function CreateBookingButton() {
               />
 
               <Controller
-                name='phone'
+                name="phone"
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel>Số điện thoại</FieldLabel>
                     <PhoneInput
                       {...field}
-                      placeholder='Nhập số điện thoại'
-                      defaultCountry='VN'
+                      placeholder="Nhập số điện thoại"
+                      defaultCountry="VN"
                       aria-invalid={fieldState.invalid}
                     />
                     {fieldState.invalid && (
@@ -242,12 +221,12 @@ export default function CreateBookingButton() {
 
         {/* Step 1: Ngày, Giờ, Nhân viên */}
         {step === 1 && (
-          <div className='flex flex-col gap-4'>
+          <div className="flex flex-col gap-4">
             <Field>
               <FieldLabel>Ngày</FieldLabel>
               <input
-                type='date'
-                className='w-full rounded-lg border border-neutral-200 dark:border-white/10 bg-transparent dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-white/20'
+                type="date"
+                className="h-10 w-full rounded-md border border-line bg-surface px-3 text-sm"
                 value={selectedDate}
                 onChange={(e) => {
                   form.setValue("date", e.target.value, {
@@ -258,7 +237,7 @@ export default function CreateBookingButton() {
                 }}
               />
               {form.formState.errors.date && (
-                <p className='text-xs text-red-500 mt-1'>
+                <p className="text-xs text-shu-dark mt-1">
                   {form.formState.errors.date.message}
                 </p>
               )}
@@ -267,30 +246,24 @@ export default function CreateBookingButton() {
             {availability && availability.staffs.length > 0 && (
               <Field>
                 <FieldLabel>Nhân viên</FieldLabel>
-                <div className='flex flex-wrap gap-2'>
+                <div className="flex flex-wrap gap-2">
                   {availability.staffs.map((staff) => (
-                    <button
+                    <Chip
                       key={staff.id}
-                      type='button'
+                      selected={selectedStaffId === staff.id}
                       onClick={() => {
                         form.setValue("staffId", staff.id, {
                           shouldValidate: true,
                         });
                         form.setValue("slot", "");
                       }}
-                      className={cn(
-                        "px-3 py-1.5 rounded-full text-sm border transition-colors",
-                        selectedStaffId === staff.id
-                          ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white"
-                          : "border-neutral-200 dark:border-white/10 hover:border-neutral-400 dark:hover:border-white/30 dark:text-white/70",
-                      )}
                     >
                       {staff.name}
-                    </button>
+                    </Chip>
                   ))}
                 </div>
                 {form.formState.errors.staffId && (
-                  <p className='text-xs text-red-500 mt-1'>
+                  <p className="text-xs text-shu-dark mt-1">
                     {form.formState.errors.staffId.message}
                   </p>
                 )}
@@ -306,42 +279,35 @@ export default function CreateBookingButton() {
                     : ""}
                 </FieldLabel>
                 {!availability ? (
-                  <p className='text-sm text-neutral-400 dark:text-white/30'>
-                    Đang tải...
-                  </p>
+                  <p className="text-sm text-sub">Đang tải...</p>
                 ) : !availability.isWorkingDay ? (
-                  <p className='text-sm text-red-500'>
+                  <p className="text-sm text-shu-dark">
                     Ngày này không làm việc
                   </p>
                 ) : availableSlots.length === 0 ? (
-                  <p className='text-sm text-neutral-400 dark:text-white/30'>
+                  <p className="text-sm text-sub">
                     Không còn slot trống
                   </p>
                 ) : (
-                  <div className='grid grid-cols-4 gap-2 max-h-40 overflow-y-auto'>
+                  <div className="grid grid-cols-4 gap-2 max-h-40 overflow-y-auto">
                     {availableSlots.map((s) => (
-                      <button
+                      <Chip
                         key={s.time}
-                        type='button'
+                        selected={selectedSlot === s.time}
                         onClick={() =>
                           form.setValue("slot", s.time, {
                             shouldValidate: true,
                           })
                         }
-                        className={cn(
-                          "py-1.5 rounded-lg text-sm border transition-colors",
-                          selectedSlot === s.time
-                            ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white"
-                            : "border-neutral-200 dark:border-white/10 hover:border-neutral-400 dark:hover:border-white/30 dark:text-white/70",
-                        )}
+                        className="px-1 tabular-nums"
                       >
                         {s.time}
-                      </button>
+                      </Chip>
                     ))}
                   </div>
                 )}
                 {form.formState.errors.slot && (
-                  <p className='text-xs text-red-500 mt-1'>
+                  <p className="text-xs text-shu-dark mt-1">
                     {form.formState.errors.slot.message}
                   </p>
                 )}
@@ -352,32 +318,28 @@ export default function CreateBookingButton() {
 
         {/* Step 2: Dịch vụ */}
         {step === 2 && (
-          <div className='flex flex-col gap-3'>
-            <p className='text-sm text-neutral-500 dark:text-white/40'>
-              Chọn ít nhất 1 dịch vụ
-            </p>
-            <div className='flex flex-col gap-2 max-h-60 overflow-y-auto'>
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-sub">Chọn ít nhất 1 dịch vụ</p>
+            <div className="flex flex-col gap-2 max-h-60 overflow-y-auto">
               {services.map((service) => {
                 const selected = selectedServiceIds.includes(service.id);
                 return (
                   <button
                     key={service.id}
-                    type='button'
+                    type="button"
                     onClick={() => toggleService(service.id)}
                     className={cn(
-                      "flex items-center justify-between px-4 py-3 rounded-xl border text-left transition-colors",
+                      "flex items-center justify-between rounded-md border px-4 py-3 text-left transition-colors",
                       selected
-                        ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white"
-                        : "border-neutral-200 dark:border-white/10 hover:border-neutral-400 dark:hover:border-white/30 dark:text-white/80",
+                        ? "border-ink bg-ink text-paper"
+                        : "border-line hover:border-ink",
                     )}
                   >
-                    <span className='font-medium text-sm'>{service.name}</span>
+                    <span className="text-sm font-bold">{service.name}</span>
                     <span
                       className={cn(
                         "text-sm",
-                        selected
-                          ? "text-neutral-300 dark:text-neutral-600"
-                          : "text-neutral-500 dark:text-white/40",
+                        selected ? "text-paper" : "text-sub",
                       )}
                     >
                       {service.price.toLocaleString("vi-VN")}đ
@@ -387,7 +349,7 @@ export default function CreateBookingButton() {
               })}
             </div>
             {form.formState.errors.serviceIds && (
-              <p className='text-xs text-red-500'>
+              <p className="text-xs text-shu-dark">
                 {form.formState.errors.serviceIds.message}
               </p>
             )}
@@ -396,52 +358,52 @@ export default function CreateBookingButton() {
 
         {/* Summary (step 2) */}
         {step === 2 && selectedDate && selectedSlot && (
-          <div className='rounded-xl bg-neutral-50 dark:bg-white/[0.04] p-3 text-sm text-neutral-600 dark:text-white/60 space-y-1'>
-            <div className='flex gap-2'>
-              <Clock className='w-4 h-4 mt-0.5 shrink-0' />
+          <div className="space-y-1 rounded-md bg-wall p-3 text-sm">
+            <div className="flex gap-2">
+              <Clock className="w-4 h-4 mt-0.5 shrink-0" />
               <span>
                 {selectedDate} lúc {selectedSlot}
               </span>
             </div>
-            <div className='flex gap-2'>
-              <User className='w-4 h-4 mt-0.5 shrink-0' />
+            <div className="flex gap-2">
+              <User className="w-4 h-4 mt-0.5 shrink-0" />
               <span>
                 {availability?.staffs.find((s) => s.id === selectedStaffId)
                   ?.name ?? "—"}
               </span>
             </div>
-            <div className='flex gap-2'>
-              <Scissors className='w-4 h-4 mt-0.5 shrink-0' />
+            <div className="flex gap-2">
+              <Scissors className="w-4 h-4 mt-0.5 shrink-0" />
               <span>{selectedServiceIds.length} dịch vụ</span>
             </div>
           </div>
         )}
 
         {/* Actions */}
-        <div className='flex gap-2 pt-1'>
+        <div className="flex gap-2 pt-1">
           {step > 0 && (
             <Button
-              variant='outline'
+              variant="outline"
               onClick={() => setStep((s) => s - 1)}
               disabled={isPending}
-              className='flex-1'
+              className="flex-1"
             >
-              <ChevronLeft className='w-4 h-4 mr-1' /> Quay lại
+              <ChevronLeft className="w-4 h-4 mr-1" /> Quay lại
             </Button>
           )}
           {step < STEPS.length - 1 ? (
             <Button
               onClick={handleNext}
               disabled={isPending}
-              className='flex-1'
+              className="flex-1"
             >
-              Tiếp theo <ChevronRight className='w-4 h-4 ml-1' />
+              Tiếp theo <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           ) : (
             <Button
               disabled={isPending}
               onClick={form.handleSubmit((data) => mutate(data))}
-              className='flex-1'
+              className="flex-1"
             >
               {isPending ? "Đang lưu..." : "Xác nhận"}
             </Button>

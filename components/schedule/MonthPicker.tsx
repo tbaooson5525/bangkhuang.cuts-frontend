@@ -1,15 +1,7 @@
 import { useState } from "react";
 import {
-  addMonths,
-  eachDayOfInterval,
-  endOfMonth,
-  endOfWeek,
-  format,
-  isSameDay,
-  isSameMonth,
-  startOfMonth,
-  startOfWeek,
-  subMonths,
+  addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay,
+  isSameMonth, isToday, startOfMonth, startOfWeek, subMonths,
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -19,6 +11,8 @@ interface MonthPickerProps {
   onDateSelect: (date: Date) => void;
 }
 
+const ARROW = "grid h-8 w-8 place-items-center rounded-md text-sub hover:bg-wall hover:text-ink";
+
 export function MonthPicker({ selectedDate, onDateSelect }: MonthPickerProps) {
   const [currentMonth, setCurrentMonth] = useState(startOfMonth(selectedDate));
 
@@ -27,54 +21,36 @@ export function MonthPicker({ selectedDate, onDateSelect }: MonthPickerProps) {
     end: endOfWeek(endOfMonth(currentMonth)),
   });
 
-  const nextMonth = () => setCurrentMonth(addMonths(currentMonth, 1));
-  const prevMonth = () => setCurrentMonth(subMonths(currentMonth, 1));
-
   return (
-    <div className='w-full max-w-[300px]'>
-      <div className='flex items-center justify-between mb-4'>
-        <h2 className='text-sm font-semibold text-neutral-900 dark:text-white'>
-          {format(currentMonth, "MMMM yyyy")}
-        </h2>
-        <div className='flex space-x-1'>
-          <button
-            onClick={prevMonth}
-            className='p-1 hover:bg-neutral-100 dark:hover:bg-white/[0.06] rounded-full text-neutral-600 dark:text-white/60 transition-colors'
-          >
-            <ChevronLeft className='w-4 h-4' />
+    <div className="w-full max-w-[280px]">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-base font-bold tracking-tight">{format(currentMonth, "'Tháng' M, yyyy")}</h2>
+        <div className="flex gap-1">
+          <button type="button" aria-label="Tháng trước" onClick={() => setCurrentMonth(subMonths(currentMonth, 1))} className={ARROW}>
+            <ChevronLeft className="w-4 h-4" />
           </button>
-          <button
-            onClick={nextMonth}
-            className='p-1 hover:bg-neutral-100 dark:hover:bg-white/[0.06] rounded-full text-neutral-600 dark:text-white/60 transition-colors'
-          >
-            <ChevronRight className='w-4 h-4' />
+          <button type="button" aria-label="Tháng sau" onClick={() => setCurrentMonth(addMonths(currentMonth, 1))} className={ARROW}>
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </div>
-      <div className='grid grid-cols-7 gap-1 text-center text-xs mb-2'>
-        {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((day) => (
-          <div
-            key={day}
-            className='text-neutral-500 dark:text-white/30 font-medium'
-          >
-            {day}
-          </div>
+      <div className="mb-1 grid grid-cols-7 gap-[3px] text-center text-xs text-sub">
+        {["CN", "T2", "T3", "T4", "T5", "T6", "T7"].map((day) => (
+          <div key={day}>{day}</div>
         ))}
       </div>
-      <div className='grid grid-cols-7 gap-1 text-sm'>
+      <div className="grid grid-cols-7 gap-[3px]">
         {days.map((day) => (
           <button
+            type="button"
             key={day.toString()}
             onClick={() => onDateSelect(day)}
+            aria-pressed={isSameDay(day, selectedDate)}
             className={cn(
-              "h-8 w-8 rounded-full flex items-center justify-center transition-colors",
-              !isSameMonth(day, currentMonth) &&
-                "text-neutral-300 dark:text-white/20",
-              isSameDay(day, selectedDate) &&
-                "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-semibold",
-              !isSameDay(day, selectedDate) &&
-                isSameMonth(day, currentMonth) &&
-                "hover:bg-neutral-100 dark:hover:bg-white/[0.06] text-neutral-900 dark:text-white",
+              "aspect-square rounded-sm text-sm tabular-nums transition-colors",
+              !isSameMonth(day, currentMonth) && "text-sub/45",
+              isToday(day) && "text-shu",
+              isSameDay(day, selectedDate) ? "bg-mustard text-ink" : "hover:bg-wall",
             )}
           >
             <time dateTime={format(day, "yyyy-MM-dd")}>{format(day, "d")}</time>

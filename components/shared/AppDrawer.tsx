@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  Drawer,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import LoadingSpinner from "./LoadingSpinner";
 
 type Props = {
@@ -16,30 +11,23 @@ type Props = {
   isLoading?: boolean;
 };
 
-export default function AppDrawer({
-  open,
-  onClose,
-  title,
-  children,
-  isLoading,
-}: Props) {
+export default function AppDrawer({ open, onClose, title, children, isLoading }: Props) {
   return (
     <Drawer
       open={open}
       onOpenChange={(o) => {
         if (!o && !isLoading) onClose();
       }}
-      direction='right'
+      direction="right"
     >
-      <DrawerContent className='h-full w-[420px] right-0 left-auto rounded-none flex flex-col'>
-        <DrawerHeader className='border-b border-neutral-100 dark:border-white/[0.06] shrink-0'>
-          <DrawerTitle>{title}</DrawerTitle>
+      <DrawerContent aria-describedby={undefined} className="inset-y-0 right-0 w-full sm:w-[440px]">
+        <DrawerHeader className="shrink-0 border-b border-line px-6 py-5 text-left">
+          <DrawerTitle className="text-xl font-bold tracking-tight">{title}</DrawerTitle>
         </DrawerHeader>
-        <div className='flex-1 overflow-y-auto p-6 relative'>
+        <div className="scroll-quiet relative flex-1 overflow-y-auto p-6">
           {children}
-          {/* Loading overlay */}
           {isLoading && (
-            <div className='absolute inset-0 bg-white/60 dark:bg-black/40 backdrop-blur-[2px] flex items-center justify-center z-10 rounded-b-none'>
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-paper/70">
               <LoadingSpinner />
             </div>
           )}

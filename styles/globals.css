@@ -2,223 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
-/* @layer utilities {
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-} */
-
 @layer base {
   :root {
-    /* ── Colors: Light ── */
-    --black-100: 0 0 0;
-    --black-80-opacity: 0.8;
-    --black-40-opacity: 0.4;
-    --black-20-opacity: 0.2;
-    --black-10-opacity: 0.1;
-    --black-4-opacity: 0.04;
-
-    --white-100: 255 255 255;
-
-    --background-1: 255 255 255;
-    --background-2: 249 249 250;
-    --background-3: 255 255 255;
-
-    --surface-1: 255 255 255;
-    --surface-2: 0 0 0;
-    --surface-3: 0 0 0;
-
-    --secondary-purple: 184 153 235;
-    --secondary-indigo: 173 173 251;
-    --secondary-blue: 125 187 255;
-    --secondary-cyan: 160 188 232;
-    --secondary-mint: 107 230 211;
-    --secondary-green: 113 221 140;
-    --secondary-yellow: 255 204 0;
-    --secondary-orange: 255 181 91;
-    --secondary-red: 255 71 71;
-
-    --primary: 0 0 0;
-    --logo-1: 76 152 253;
-    --logo-2: 79 80 127;
-    --color-1: 230 241 253;
-    --color-2: 237 238 252;
-
-    /* ── Spacing (Standard) ── */
-    --spacing-0: 0px;
-    --spacing-4: 4px;
-    --spacing-8: 8px;
-    --spacing-12: 12px;
-    --spacing-16: 16px;
-    --spacing-20: 20px;
-    --spacing-24: 24px;
-    --spacing-28: 28px;
-    --spacing-40: 40px;
-    --spacing-48: 48px;
-
-    /* ── Size ── */
-    --size-12: 12px;
-    --size-16: 16px;
-    --size-20: 20px;
-    --size-24: 24px;
-    --size-28: 28px;
-    --size-32: 32px;
-    --size-40: 40px;
-    --size-48: 48px;
-    --size-56: 56px;
-    --size-64: 64px;
-    --size-72: 72px;
-    --size-80: 80px;
-
-    /* ── Corner Radius ── */
-    --radius-0: 0px;
-    --radius-4: 4px;
-    --radius-8: 8px;
-    --radius-12: 12px;
-    --radius-16: 16px;
-    --radius-20: 20px;
-    --radius-24: 24px;
-    --radius-28: 28px;
-    --radius-32: 32px;
-    --radius-40: 40px;
-    --radius-48: 48px;
-    --radius-80: 80px;
-
-    /* ── Typography ── */
-    --font-family: "Inter", sans-serif;
-    --font-weight-regular: 400;
-    --font-weight-semibold: 600;
-    --letter-spacing: 0em;
-
-    /* ── Shadcn-compatible semantic tokens (Light) ── */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 5%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 5%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 5%;
-    --primary-shadcn: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary-shadcn: 0 0% 96%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 45%;
-    --accent: 0 0% 96%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
-    --ring: 0 0% 5%;
-    --radius: 0.5rem;
-
-    /* Sidebar width tokens */
-    --sidebar-width: 212px;
-    --sidebar-width-collapsed: 64px;
-    --rightbar-width: 280px;
+    color-scheme: light;
+    --background: 32 87% 94%;
+    --foreground: 150 3% 15%;
+    --card: 36 100% 97%;
+    --primary: 150 3% 15%;
+    --primary-foreground: 32 87% 94%;
+    --muted: 34 62% 87%;
+    --muted-foreground: 36 8% 38%;
+    --destructive: 0 57% 41%;
+    --border: 35 45% 79%;
+    --ring: 0 57% 51%;
   }
-
-  /* ── Dark Mode ── */
-  .dark {
-    --background-1: 32 32 32;
-    --background-2: 24 24 24;
-    --background-3: 40 40 40;
-    --surface-1: 255 255 255;
-    --surface-2: 0 0 0;
-    --primary: 255 255 255;
-
-    --background: 0 0% 10%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 13%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 13%;
-    --popover-foreground: 0 0% 98%;
-    --primary-shadcn: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary-shadcn: 0 0% 18%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 18%;
-    --muted-foreground: 0 0% 60%;
-    --accent: 0 0% 18%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62% 48%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 22%;
-    --input: 0 0% 22%;
-    --ring: 0 0% 80%;
-  }
-
-  * {
-    border-color: hsl(var(--border));
-    box-sizing: border-box;
-  }
-
+  * { border-color: theme("colors.line"); }
   body {
-    background-color: rgb(var(--background-1));
-    color: rgb(var(--black-100));
-    font-family: var(--font-family);
-    font-weight: var(--font-weight-regular);
-    letter-spacing: var(--letter-spacing);
+    background: theme("colors.paper");
+    color: theme("colors.ink");
     -webkit-font-smoothing: antialiased;
   }
+  ::selection { background: #d0cdc3; }
+  :focus-visible { outline: 2px solid theme("colors.shu.DEFAULT"); outline-offset: 2px; }
+  input[type="date"], input[type="time"] { font-variant-numeric: tabular-nums; }
+}
 
-  .dark body {
-    color: rgb(var(--white-100));
+@layer components {
+  .scroll-quiet { scrollbar-width: thin; scrollbar-color: rgb(37 39 38 / 0.2) transparent; }
+
+  /* Bố cục co theo bề rộng phần nội dung (vì hai sidebar đóng/mở được),
+     không theo bề rộng màn hình. */
+  .cq { container-type: inline-size; }
+  .mosaic { display: grid; gap: 3px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mosaic-main { grid-column: span 2; }
+  .split, .split-wide, .sched, .form-row { display: grid; gap: 2.5rem; grid-template-columns: minmax(0, 1fr); }
+  .sched { gap: 2rem; }
+  .form-row { gap: 1rem; }
+
+  @container (min-width: 640px) {
+    .mosaic { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+    .mosaic-main { grid-column: span 1; grid-row: span 2; }
+    .form-row { grid-template-columns: 200px minmax(0, 1fr); gap: 2rem; }
+  }
+  @container (min-width: 720px) {
+    .sched { grid-template-columns: 256px minmax(0, 1fr); }
+  }
+  @container (min-width: 820px) {
+    .split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .split-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
   }
 }
 
-/* ── Custom scrollbar ── */
-@layer utilities {
-  .scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
-  }
-  .dark .scrollbar-thin {
-    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-  }
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 4px;
-  }
-  .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.15);
-  }
-  .dark .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
-  }
+/* Chuyển mục: nội dung trượt theo đúng hướng đi trên sidebar (xuống / lên).
+   Chỉ dùng transform + opacity; fill "backwards" để xong animation không còn
+   transform nào (tránh làm lệch các phần tử position: fixed). */
+.view-enter { animation: view-in 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.view-enter .tile-rule { animation: rule-in 0.42s 0.08s cubic-bezier(0.65, 0, 0.35, 1) backwards; transform-origin: left; }
+@keyframes view-in {
+  from { opacity: 0; transform: translate3d(0, var(--from, 14px), 0); }
+}
+@keyframes rule-in { from { transform: scaleX(0); } }
 
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+.tile-load { animation: tile-load 0.9s ease-in-out infinite; }
+@keyframes tile-load { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
 
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .sidebar-transition {
-    transition:
-      width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-      transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .fade-in {
-    animation: fadeIn 0.2s ease;
-  }
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
+@media (prefers-reduced-motion: reduce) {
+  .view-enter, .view-enter .tile-rule, .tile-load { animation: none; }
+  * { transition-duration: 0.01ms !important; }
 }

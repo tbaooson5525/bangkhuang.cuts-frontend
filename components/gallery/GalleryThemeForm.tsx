@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -45,10 +44,6 @@ export default function GalleryThemeForm({
     resolver: zodResolver(themeSchema),
     defaultValues: { name: "", slug: "", ...defaultValues },
   });
-
-  useEffect(() => {
-    if (defaultValues) form.reset({ name: "", slug: "", ...defaultValues });
-  }, [defaultValues, form]);
 
   // Auto-generate slug from name
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {

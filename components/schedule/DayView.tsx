@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { format, isSameDay, setHours } from "date-fns";
+import { format, isSameDay } from "date-fns";
+import { vi } from "date-fns/locale";
+import type { Appointment, AppointmentStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Appointment } from "@/lib/types";
 
 interface DayViewProps {
   selectedDate: Date;
@@ -9,16 +10,48 @@ interface DayViewProps {
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
-const HOUR_HEIGHT = 60;
+const HOUR_HEIGHT = 72;
+
+const TONE: Record<AppointmentStatus, string> = {
+  PENDING: "bg-yellow-50 border-yellow-500 text-yellow-700",
+  CONFIRMED: "bg-blue-50 border-blue-500 text-blue-700",
+  DONE: "bg-green-50 border-green-500 text-green-700",
+  CANCELLED: "bg-red-50 border-red-500 text-red-700 opacity-60",
+};
+
+const minutesOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
+
+/** Xếp các lịch trùng giờ (mỗi lịch cao 60 phút) thành cột cạnh nhau. */
+function layout(list: Appointment[]) {
+  const sorted = [...list].sort((a, b) => Date.parse(a.appointmentStart) - Date.parse(b.appointmentStart));
+  const placed: { apt: Appointment; start: number; lane: number; lanes: number }[] = [];
+  let group: typeof placed = [];
+  let ends: number[] = [];
+  const close = () => {
+    group.forEach((item) => (item.lanes = ends.length));
+    group = [];
+    ends = [];
+  };
+  for (const apt of sorted) {
+    const start = minutesOf(new Date(apt.appointmentStart));
+    if (group.length && start >= Math.max(...ends)) close();
+    let lane = ends.findIndex((end) => end <= start);
+    if (lane === -1) lane = ends.length;
+    ends[lane] = start + 60;
+    const item = { apt, start, lane, lanes: 1 };
+    group.push(item);
+    placed.push(item);
+  }
+  close();
+  return placed;
+}
 
 export function DayView({ selectedDate, appointments }: DayViewProps) {
   const [currentTime] = useState(new Date());
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = 8 * HOUR_HEIGHT;
-    }
+    if (scrollRef.current) scrollRef.current.scrollTop = 9 * HOUR_HEIGHT;
   }, []);
 
   const dayAppointments = appointments.filter((apt) =>
@@ -26,84 +59,54 @@ export function DayView({ selectedDate, appointments }: DayViewProps) {
   );
 
   return (
-    <div className='flex-1 flex flex-col h-full overflow-hidden rounded-lg'>
-      <div className='p-4 border-b border-neutral-200 dark:border-white/[0.08] flex items-center justify-between'>
-        <h2 className='text-xl font-semibold text-neutral-900 dark:text-white'>
-          {format(selectedDate, "EEEE, MMMM d, yyyy")}
+    <div className="flex h-full flex-col">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-5 py-4">
+        <h2 className="text-lg font-bold tracking-tight first-letter:uppercase">
+          {format(selectedDate, "EEEE, d MMMM yyyy", { locale: vi })}
         </h2>
-        <div className='text-sm text-neutral-500 dark:text-white/40'>
-          {dayAppointments.length} Appointment
-          {dayAppointments.length !== 1 ? "s" : ""}
-        </div>
+        <span className="text-sm text-sub">{dayAppointments.length} lịch hẹn</span>
       </div>
 
-      <div
-        className='flex-1 overflow-y-auto relative no-scrollbar'
-        ref={scrollRef}
-      >
-        <div className='relative'>
-          {/* Grid Lines */}
+      <div className="scroll-quiet relative flex-1 overflow-y-auto" ref={scrollRef}>
+        <div className="relative" style={{ height: 24 * HOUR_HEIGHT }}>
           {HOURS.map((hour) => (
-            <div
-              key={hour}
-              className='absolute w-full flex items-center'
-              style={{ top: hour * HOUR_HEIGHT, height: HOUR_HEIGHT }}
-            >
-              <span className='absolute left-2 text-xs text-neutral-400 dark:text-white/30 w-10 text-right'>
-                {format(setHours(new Date(), hour), "h a")}
-              </span>
-              <div className='ml-14 w-full border-b border-neutral-100 dark:border-white/[0.05]' />
+            <div key={hour} className="absolute inset-x-0 border-t border-line/60" style={{ top: hour * HOUR_HEIGHT }}>
+              <span className="block w-14 pt-1 text-right text-xs tabular-nums text-sub">{hour}:00</span>
             </div>
           ))}
 
-          {/* Current Time Indicator */}
           {isSameDay(currentTime, selectedDate) && (
             <div
-              className='absolute left-14 right-0 border-t-2 border-red-500 z-10 pointer-events-none'
-              style={{
-                top:
-                  (currentTime.getHours() * 60 + currentTime.getMinutes()) *
-                  (HOUR_HEIGHT / 60),
-              }}
+              className="pointer-events-none absolute left-16 right-0 z-10 border-t border-shu"
+              style={{ top: minutesOf(currentTime) * (HOUR_HEIGHT / 60) }}
             >
-              <div className='absolute -left-2 -top-1.5 w-3 h-3 bg-red-500 rounded-full' />
+              <span className="absolute -left-1 -top-1 h-2 w-2 bg-shu" />
             </div>
           )}
 
-          {/* Appointments */}
-          {dayAppointments.map((apt) => {
-            const startDate = new Date(apt.appointmentStart);
-            const startMinutes =
-              startDate.getHours() * 60 + startDate.getMinutes();
-            const top = startMinutes * (HOUR_HEIGHT / 60);
-            const height = 60 * (HOUR_HEIGHT / 60);
-
-            return (
+          <div className="absolute inset-y-0 left-16 right-3">
+            {layout(dayAppointments).map(({ apt, start, lane, lanes }) => (
               <div
                 key={apt.id}
-                className={cn(
-                  "absolute left-16 right-4 rounded-md p-2 text-xs border-l-4 shadow-sm transition-all hover:z-20 cursor-pointer",
-                  apt.status === "CONFIRMED"
-                    ? "bg-blue-50 dark:bg-blue-500/10 border-blue-500 text-blue-700 dark:text-blue-300"
-                    : apt.status === "PENDING"
-                      ? "bg-yellow-50 dark:bg-yellow-500/10 border-yellow-500 text-yellow-700 dark:text-yellow-300"
-                      : apt.status === "DONE"
-                        ? "bg-neutral-50 dark:bg-white/[0.04] border-neutral-400 dark:border-white/20 text-neutral-500 dark:text-white/40"
-                        : "bg-red-50 dark:bg-red-500/10 border-red-500 text-red-700 dark:text-red-300",
-                )}
-                style={{ top, height }}
+                title={[apt.customerName, apt.phone, apt.staff.name, apt.comment].filter(Boolean).join("\n")}
+                className={cn("absolute overflow-hidden rounded-sm border-l-[3px] px-2 py-1 text-xs hover:z-20", TONE[apt.status])}
+                style={{
+                  top: start * (HOUR_HEIGHT / 60) + 1,
+                  height: HOUR_HEIGHT - 3,
+                  left: `${(lane / lanes) * 100}%`,
+                  width: `calc(${100 / lanes}% - 3px)`,
+                }}
               >
-                <div className='font-semibold truncate'>
-                  {format(startDate, "h:mm a")} - {apt.customerName}
+                <div className="truncate font-bold">
+                  {format(new Date(apt.appointmentStart), "HH:mm")} {apt.customerName}
                 </div>
-                <div className='truncate text-opacity-80'>{apt.comment}</div>
-                <div className='mt-1 flex items-center gap-2 text-[10px] opacity-75'>
-                  <span>📞 {apt.phone}</span>
-                  <span>Staff: {apt.staff.name}</span>
+                <div className="truncate">
+                  {apt.staff.name}, {apt.phone}
                 </div>
+                {apt.comment && <div className="truncate opacity-80">{apt.comment}</div>}
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </div>
     </div>
