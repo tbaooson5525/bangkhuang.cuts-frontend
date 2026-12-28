@@ -48,8 +48,23 @@ export default function AdminLoginPage() {
   return (
     <main className="flex flex-1 items-center justify-center p-8">
       <div className="view-enter w-full max-w-[320px]">
-        <Image width={72} height={72} src="/images/mark.webp" alt="" priority />
-        <Image width={220} height={64} src="/images/name.png" alt="Tiệm cắt tóc Bâng Khuâng" priority className="mb-10 mt-5 h-auto w-[220px]" />
+        <div className="flex flex-col items-center justify-center">
+          <Image
+            width={72}
+            height={72}
+            src="/images/mark.webp"
+            alt=""
+            priority
+          />
+          <Image
+            width={220}
+            height={64}
+            src="/images/name.png"
+            alt="Tiệm cắt tóc Bâng Khuâng"
+            priority
+            className="mb-10 mt-5 h-auto w-[220px]"
+          />
+        </div>
 
         <form noValidate onSubmit={form.handleSubmit((data) => login(data))}>
           <FieldGroup>
@@ -98,7 +113,9 @@ export default function AdminLoginPage() {
                 />
 
                 {/* Server error */}
-                {errorMessage && <p className="text-sm text-shu-dark">{errorMessage}</p>}
+                {errorMessage && (
+                  <p className="text-sm text-shu-dark">{errorMessage}</p>
+                )}
               </FieldGroup>
             </FieldSet>
 

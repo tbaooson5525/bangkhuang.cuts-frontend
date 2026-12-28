@@ -26,7 +26,7 @@ import * as z from "zod";
 const resetPasswordSchema = z
   .object({
     oldPassword: z.string().min(1, "Vui lòng nhập mật khẩu cũ"),
-    newPassword: z.string().min(6, "Mật khẩu mới tối thiểu 6 ký tự"),
+    newPassword: z.string().min(10, "Mật khẩu mới tối thiểu 10 ký tự"),
     confirmNewPassword: z.string().min(1, "Vui lòng xác nhận mật khẩu"),
   })
   .refine((data) => data.newPassword === data.confirmNewPassword, {
@@ -90,46 +90,48 @@ export default function ChangePasswordView() {
         onSubmit={form.handleSubmit((data) => changePassword(data))}
       >
         <FieldGroup>
-        <FieldSet>
-          {fields.map(({ name, label, placeholder }) => (
-            <Controller
-              key={name}
-              name={name}
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={name}>{label}</FieldLabel>
-                  <InputGroup>
-                    <InputGroupInput
-                      {...field}
-                      id={field.name}
-                      type="password"
-                      aria-invalid={fieldState.invalid}
-                      placeholder={placeholder}
-                    />
-                    <InputGroupAddon>
-                      <LockKeyhole />
-                    </InputGroupAddon>
-                  </InputGroup>
+          <FieldSet>
+            {fields.map(({ name, label, placeholder }) => (
+              <Controller
+                key={name}
+                name={name}
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor={name}>{label}</FieldLabel>
+                    <InputGroup>
+                      <InputGroupInput
+                        {...field}
+                        id={field.name}
+                        type="password"
+                        aria-invalid={fieldState.invalid}
+                        placeholder={placeholder}
+                      />
+                      <InputGroupAddon>
+                        <LockKeyhole />
+                      </InputGroupAddon>
+                    </InputGroup>
 
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-          ))}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            ))}
 
-          {/* Server error */}
-          {errorMessage && (
-            <p className="text-shu-dark text-sm">{errorMessage}</p>
-          )}
-        </FieldSet>
+            {/* Server error */}
+            {errorMessage && (
+              <p className="text-shu-dark text-sm">{errorMessage}</p>
+            )}
+          </FieldSet>
 
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Đang lưu..." : "Xác nhận"}
-        </Button>
-        <p className="text-sm text-sub">Đổi xong, bạn sẽ được đăng xuất để đăng nhập lại.</p>
+          <Button type="submit" disabled={isPending}>
+            {isPending ? "Đang lưu..." : "Xác nhận"}
+          </Button>
+          <p className="text-sm text-sub">
+            Đổi xong là tự động đăng xuất ra ngoài và đăng nhập lại bạn nhé.
+          </p>
         </FieldGroup>
       </form>
     </>
